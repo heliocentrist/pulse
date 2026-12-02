@@ -15,7 +15,7 @@ Pulse is a native desktop companion for reviewing software, prototypes and docum
 
 The goal is to make giving useful feedback feel like talking to a thoughtful teammate. The implementation explores what that takes: temporal grounding, low-latency interaction, bounded visual memory and careful preservation of decisions as a conversation evolves.
 
-![The native Pulse report, populated with generated demo feedback and screenshots](docs/assets/report.png)
+![The native Pulse report, populated with generated demo feedback and screenshots](docs/assets/report-overview.png)
 
 *Actual native UI with generated example content. No private review recordings are included in this repository.*
 

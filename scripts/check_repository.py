@@ -31,7 +31,7 @@ def main():
             target = unquote(target.split('#')[0])
             if target and not (path.parent / target).exists():
                 errors.append(f'Broken local link in {relative}: {target}')
-    for asset in ['docs/assets/report.png', 'docs/assets/pulse-mark.svg',
+    for asset in ['docs/assets/report-overview.png', 'docs/assets/pulse-mark.svg',
                   'examples/review-demo/session.json', 'examples/review-demo/team.png',
                   'examples/review-demo/pricing.png']:
         if not (ROOT / asset).is_file():
