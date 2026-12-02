@@ -1034,3 +1034,5 @@ mod capture_region_tests {
         .is_none());
     }
 }
+
+pub fn release_capture() { crate::window_capture::release(); }

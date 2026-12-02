@@ -367,7 +367,7 @@ fn worker(
         ring.prune(stamp);
         // No desktop access, traversal, encoding, or selection while holding F8.
         if gate.drawing.load(Ordering::Relaxed) {
-            crate::window_capture::release();
+            crate::platform::release_capture();
             was_active = false;
             continue;
         }
@@ -415,7 +415,7 @@ fn worker(
         }
         let active = gate.acquire(stamp);
         if !active {
-            crate::window_capture::release();
+            crate::platform::release_capture();
             was_active = false;
             continue;
         }

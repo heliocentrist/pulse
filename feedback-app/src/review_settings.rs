@@ -93,7 +93,7 @@ impl Settings {
                 let _ = tx.send(Message::TargetThumbnail(epoch, index, image));
                 ctx.request_repaint();
             }
-            crate::window_capture::release();
+            crate::platform::release_capture();
         });
     }
     pub fn show(&mut self, ctx: &egui::Context) -> Action {
