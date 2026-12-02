@@ -139,7 +139,7 @@ The primary app does not depend on Playwright or the guided-review prototype. Pr
 .\test.ps1 -Target Guided      # Optional prototype checks
 ```
 
-`cargo test` selects the feedback app; `cargo test --workspace` checks both native packages. Live provider and browser-integration tests are opt-in. CI runs the offline suites without credentials or a microphone. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+`cargo test` selects the feedback app; `cargo test --workspace` checks both native packages. Live provider tests are opt-in. The guide suite also exercises Chromium against a local test server; `setup.ps1 -Target Guided` installs that browser. CI runs these suites without credentials or a microphone. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
 ## Status and limitations
 
