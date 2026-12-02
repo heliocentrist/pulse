@@ -126,7 +126,7 @@ impl Settings {
                 ui.add_space(4.);ui.label(egui::RichText::new("Pulse sees only what you choose.").font(o::body(12.)).color(o::MUTED));ui.add_space(16.);
                 let mut mode=self.mode.unwrap_or(CaptureMode::SelectedWindow);
                 ui.horizontal(|ui|{
-                    for(value,label)in [(CaptureMode::SelectedWindow,"Window"),(CaptureMode::FullScreen,"Screen"),(CaptureMode::BrowserTab,"Browser tab")]{if o::tab(ui,label,mode==value).clicked(){mode=value;}}
+                    for(value,label)in [(CaptureMode::SelectedWindow,"Window"),(CaptureMode::FullScreen,"Screen"),(CaptureMode::BrowserTab,"Browser tab")]{if cfg!(target_os="macos")&&value==CaptureMode::BrowserTab{continue;}if o::tab(ui,label,mode==value).clicked(){mode=value;}}
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{if o::button(ui,"Refresh",true,false).clicked(){action.refresh=true;}});
                 });if self.mode.unwrap_or(CaptureMode::SelectedWindow)!=mode{self.selected=None;}self.mode=Some(mode);ui.add_space(14.);
                 let entries:Vec<_>=self.targets.iter().enumerate().filter(|(_,t)|t.mode==mode).map(|(i,t)|(i,t.clone())).collect();
@@ -155,7 +155,7 @@ impl Settings {
                             if response.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(&target.title).clicked(){self.selected=Some(target.clone());if !start{action.target=Some(target.clone());}}
                         });
                     }});ui.add_space(12.);}
-                    if entries.is_empty(){ui.add_space(20.);ui.label(if mode==CaptureMode::BrowserTab{"Enable the Pulse extension on the tab, then refresh."}else{"No available windows. Open or restore the window, then refresh."});}
+                    if entries.is_empty(){ui.add_space(20.);ui.label(if mode==CaptureMode::BrowserTab{"Enable the Pulse extension on the tab, then refresh."}else{if cfg!(target_os="macos"){"No available windows. Allow Pulse Screen Recording in System Settings, open or restore your window, then Refresh."}else{"No available windows. Open or restore the window, then refresh."}});}
                 });
                 if !start{
                     ui.add_space(10.);egui::CollapsingHeader::new("AI connection").show(ui,|ui|{

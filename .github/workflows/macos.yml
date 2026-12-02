@@ -2,7 +2,9 @@ name: macOS prototype
 on:
   push:
     branches: [port/macos-poc]
+    paths-ignore: ['docs/**', 'README.md', 'AGENTS.md']
   pull_request:
+    paths-ignore: ['docs/**', 'README.md', 'AGENTS.md']
   workflow_dispatch:
 permissions:
   contents: read
