@@ -32,8 +32,8 @@ Setup still installs local workers and configures/signs the app on this machine.
 Copy `feedback-app/.env.example` to `feedback-app/.env` and configure keys locally. The first smoke route is OpenRouter plus AssemblyAI. Never paste keys into chat or commit them. Existing local Codex routing is optional and must be checked separately if selected.
 
 ```bash
-cp feedback-app/.env.example feedback-app/.env
-# Edit the new .env locally. Do not overwrite an existing configured file.
+if [[ ! -e feedback-app/.env ]]; then cp feedback-app/.env.example feedback-app/.env; fi
+# Edit .env locally; keep any existing configured values.
 bash start-macos.sh
 ```
 
