@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from dotenv import dotenv_values
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(os.environ.get("PULSE_PROJECT_DIR", Path(__file__).resolve().parents[2])).resolve()
 ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 OUTPUT_LOCK = threading.Lock()
 if hasattr(sys.stdout, "reconfigure"):

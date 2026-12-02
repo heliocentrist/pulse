@@ -1,0 +1,44 @@
+name: macOS prototype
+on:
+  push:
+    branches: [port/macos-poc]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  main:
+    name: Apple Silicon main app
+    runs-on: macos-26
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '15.0'
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal
+      - name: Build native main app and Objective-C bridge
+        run: cargo +stable build -p pulse-review --locked
+      - name: Shared and Mac contract tests
+        run: cargo +stable test -p pulse-review --locked
+      - name: Offline worker and evaluation tests
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pytest feedback-app/tests evals/tests -q
+      - name: Package locally signed developer app
+        run: bash scripts/build-macos-app.sh
+      - name: Check executable without opening UI or requesting permissions
+        run: .pulse/build/Pulse.app/Contents/MacOS/pulse-review --product-info
+      - name: Prepare handoff binary
+        run: |
+          mkdir -p .pulse/handoff
+          cp target/debug/pulse-review .pulse/handoff/pulse-review
+          printf 'Developer binary only. Clone this branch on the Mac and use PULSE_PREBUILT_BINARY=/absolute/path/pulse-review bash setup-macos.sh to create a locally configured app. No keys or recorded reviews are included.\n' > .pulse/handoff/README.txt
+          ditto -c -k --keepParent .pulse/handoff .pulse/pulse-macos-native.zip
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: pulse-macos-arm64-developer
+          path: .pulse/pulse-macos-native.zip
+          retention-days: 7

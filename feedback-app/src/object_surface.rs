@@ -291,6 +291,8 @@ impl Review {
         self.hold_mode = false;
         self.hold_pressed = false;
         self.hold_surface.visible = false;
+        #[cfg(target_os = "macos")]
+        platform::restore_review_focus();
         self.dirty = true;
         self.save();
         ctx.send_viewport_cmd_to(

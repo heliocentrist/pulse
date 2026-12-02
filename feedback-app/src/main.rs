@@ -1,4 +1,4 @@
-#![windows_subsystem = "windows"]
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 mod brief;
 mod comment_dock;
 mod companion_position;
@@ -27,6 +27,7 @@ mod capture_settings;
 mod review_flow;
 mod review_settings;
 mod review_target;
+#[cfg(target_os = "windows")]
 mod window_capture;
 use capture_settings::CaptureMode;
 mod capture_events;
@@ -160,6 +161,11 @@ fn main() -> eframe::Result<()> {
             "{}",
             serde_json::to_string(&platform::capture_targets()).unwrap()
         );
+        return Ok(());
+    }
+    #[cfg(target_os = "macos")]
+    if args.iter().any(|a| a == "--macos-permissions") {
+        println!("{}", platform::permissions());
         return Ok(());
     }
     let _profile_dump = draw_profile::start(&args);
@@ -788,7 +794,7 @@ impl Review {
             let project = self.project.clone();
             std::thread::spawn(move || {
                 let result = (|| -> Result<serde_json::Value, String> {
-                    let mut cmd = Command::new(project.join(".venv/Scripts/python.exe"));
+                    let mut cmd = Command::new(runtime_paths::python(&project));
                     cmd.arg(project.join("feedback-app/scripts/codex_transport.py"))
                         .stdout(Stdio::piped())
                         .stderr(Stdio::null());
@@ -943,6 +949,13 @@ impl Review {
         if self.session.ended_at_ms.is_some() || self.ending.is_some() {
             return;
         }
+        #[cfg(target_os = "macos")]
+        if let Err(error) = platform::prepare_microphone() {
+            self.paused = true;
+            self.partner.speech_error = Some(error.clone());
+            self.status = error;
+            return;
+        }
         self.buffer
             .start(&self.folder, self.tx.clone(), ctx.clone());
         self.topic
@@ -959,7 +972,7 @@ impl Review {
         self.partner.speech_ready = false;
         self.partner.speech_error = None;
         self.partner.partial.clear();
-        let mut cmd = Command::new(self.project.join(".venv/Scripts/python.exe"));
+        let mut cmd = Command::new(runtime_paths::python(&self.project));
         cmd.arg("-u")
             .arg(self.project.join("feedback-app/scripts/speech_stream.py"));
         cmd.stdin(Stdio::piped())
@@ -1581,7 +1594,7 @@ impl Review {
         let context = ctx.clone();
         std::thread::spawn(move || {
             let result = (|| {
-                let mut cmd = Command::new(project.join(".venv/Scripts/python.exe"));
+                let mut cmd = Command::new(runtime_paths::python(&project));
                 cmd.arg(project.join("feedback-app/scripts/agent.py"))
                     .arg(&input)
                     .arg(&output)
@@ -2810,6 +2823,7 @@ fn bounded_output(mut child: Child, seconds: u64) -> Result<Vec<u8>, String> {
         std::thread::sleep(Duration::from_millis(100));
     }
 }
+#[cfg(target_os = "windows")]
 fn speak(project: &PathBuf, text: &str) {
     let mut cmd = Command::new("powershell.exe");
     cmd.args(["-NoProfile", "-File"])
@@ -3651,4 +3665,10 @@ mod feedback_checks {
         assert_eq!(review.session.visual_moments[0].speech_started_at_ms, 100);
         fs::remove_dir_all(&review.folder).unwrap();
     }
+}
+
+#[cfg(target_os = "macos")]
+fn speak(_project: &PathBuf, text: &str) {
+    // An argument, never shell syntax. No Terminal process or stored audio.
+    let _ = Command::new("/usr/bin/say").arg(text).spawn();
 }

@@ -717,7 +717,7 @@ fn worker(
         let mut process = None;
         for packet in recv {
             if process.is_none() {
-                let mut cmd = Command::new(project.join(".venv/Scripts/python.exe"));
+                let mut cmd = Command::new(crate::runtime_paths::python(&project));
                 cmd.arg("-u")
                     .arg(project.join(if dialogue {
                         "feedback-app/scripts/review_dialogue.py"

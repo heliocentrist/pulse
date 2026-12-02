@@ -5,6 +5,8 @@ use std::{fs, path::PathBuf};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Target {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub native: Option<NativeTarget>,
     pub mode: CaptureMode,
     pub title: String,
     #[serde(default)]
@@ -17,6 +19,13 @@ pub struct Target {
     pub tab_id: i64,
     #[serde(default)]
     pub browser_id: String,
+}
+/// Native source identities never reinterpret a Windows HWND on another OS.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum NativeTarget {
+    MacosWindow { window_id: u32 },
+    MacosDisplay { display_id: u32 },
 }
 pub fn root() -> PathBuf {
     crate::runtime_paths::project().join(".pulse")
