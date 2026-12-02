@@ -3,13 +3,33 @@ use std::path::{Path, PathBuf};
 fn is_project(path: &Path) -> bool {
     path.join("feedback-app/scripts/agent.py").is_file()
 }
-fn configured_project(exe: &Path) -> Option<PathBuf> {
-    let path = exe.parent()?.parent()?.join("Resources/pulse-runtime.json");
-    let value: serde_json::Value = serde_json::from_slice(&std::fs::read(path).ok()?).ok()?;
-    Some(PathBuf::from(value["project"].as_str()?))
+fn configured_project(exe: &Path) -> Result<Option<PathBuf>, String> {
+    let Some(contents) = exe.parent().and_then(Path::parent) else {
+        return Ok(None);
+    };
+    let bytes = match std::fs::read(contents.join("Resources/pulse-runtime.json")) {
+        Ok(bytes) => bytes,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(_) => {
+            return Err(
+                "Cannot read Pulse's runtime configuration. Run setup-macos.sh again.".into(),
+            )
+        }
+    };
+    let value: serde_json::Value = serde_json::from_slice(&bytes)
+        .map_err(|_| "Invalid Pulse runtime configuration. Run setup-macos.sh again.")?;
+    let path = value["project"]
+        .as_str()
+        .ok_or("Missing project in Pulse runtime configuration.")?;
+    Ok(Some(PathBuf::from(path)))
 }
 fn discover(explicit: Option<PathBuf>, exe: &Path, manifest: &Path) -> Result<PathBuf, String> {
-    if let Some(path) = explicit.or_else(|| configured_project(exe)) {
+    let configured = if explicit.is_some() {
+        explicit
+    } else {
+        configured_project(exe)?
+    };
+    if let Some(path) = configured {
         return if path.is_absolute() && is_project(&path) {
             Ok(path)
         } else {
@@ -92,6 +112,13 @@ mod tests {
         )
         .unwrap();
         assert_eq!(discover(None, &exe, Path::new("missing")).unwrap(), repo);
+        // A corrupt configuration must not silently use the build checkout.
+        std::fs::write(
+            temp.join("Pulse.app/Contents/Resources/pulse-runtime.json"),
+            "not json",
+        )
+        .unwrap();
+        assert!(discover(None, &exe, Path::new(env!("CARGO_MANIFEST_DIR"))).is_err());
         std::fs::remove_dir_all(temp).unwrap();
     }
 }

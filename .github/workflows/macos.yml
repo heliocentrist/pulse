@@ -30,7 +30,10 @@ jobs:
       - name: Package locally signed developer app
         run: bash scripts/build-macos-app.sh
       - name: Check executable without opening UI or requesting permissions
-        run: .pulse/build/Pulse.app/Contents/MacOS/pulse-review --product-info
+        run: |
+          test "$(uname -m)" = arm64
+          lipo .pulse/build/Pulse.app/Contents/MacOS/pulse-review -verify_arch arm64
+          .pulse/build/Pulse.app/Contents/MacOS/pulse-review --product-info
       - name: Prepare handoff binary
         run: |
           mkdir -p .pulse/handoff

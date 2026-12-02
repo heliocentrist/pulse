@@ -26,6 +26,10 @@ struct Frame {
     error: [c_char; 512],
 }
 unsafe extern "C" {
+    #[cfg(test)]
+    fn pulse_frame_size() -> usize;
+    #[cfg(test)]
+    fn pulse_fixture_pixels(out: *mut Frame) -> c_int;
     fn pulse_targets() -> *mut c_char;
     fn pulse_free(ptr: *mut c_void);
     fn pulse_screen_permission(request: c_int) -> c_int;
@@ -363,6 +367,20 @@ pub fn capture_hotkey(tx: Sender<crate::Message>, ctx: eframe::egui::Context) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn native_frame_abi_and_rgba_row_order_match_rust() {
+        unsafe {
+            assert_eq!(pulse_frame_size(), std::mem::size_of::<Frame>());
+            let mut frame: Frame = std::mem::zeroed();
+            assert_eq!(pulse_fixture_pixels(&mut frame), 1);
+            let actual = std::slice::from_raw_parts(frame.pixels, 16).to_vec();
+            pulse_free(frame.pixels.cast());
+            assert_eq!(
+                actual,
+                [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255]
+            );
+        }
+    }
     #[test]
     fn cross_platform_target_ids_fail_closed() {
         assert!(identity(&Target {

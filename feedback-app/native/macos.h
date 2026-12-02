@@ -1,5 +1,5 @@
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 typedef struct {
     uint8_t *pixels;
     uint32_t width, height;
@@ -22,3 +22,6 @@ int pulse_reduce_motion(void);
 int pulse_hotkeys(void (*callback)(int), uint32_t draw_key);
 int pulse_dock_menu(int automatic);
 char *pulse_permissions(int request_microphone);
+
+size_t pulse_frame_size(void);
+int pulse_fixture_pixels(PulseFrame *out);

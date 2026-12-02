@@ -42,6 +42,14 @@ cargo test --workspace               # Both native packages
 
 Use the smallest relevant offline checks while editing, then run the affected package's suite. A UI change needs visual inspection; schema-valid output is not evidence that semantic quality is correct. Opt-in live tests, replay scripts and model evaluation harnesses can consume quota and transmit inputs. Keep those separate from normal tests and use only session/provider scope authorized for the task.
 
+## macOS prototype
+
+The `port/macos-poc` branch adds a developer macOS build of the primary app. Read `docs/macos-port-status.md` for verified results and physical-Mac tasks, and `docs/macos-setup.md` for setup. Use `bash setup-macos.sh`, `bash demo-macos.sh`, `bash start-macos.sh` and `bash test-macos.sh` on the Mac.
+
+`platform.rs` selects `platform_windows.rs` or `platform_macos.rs`. The in-process AppKit/ScreenCaptureKit bridge is `feedback-app/native/macos.m`, built only for macOS by `feedback-app/build.rs`. Keep Windows behavior isolated and test both native Windows packages after shared changes. macOS CI builds only `pulse-review`; the optional guide's Mac port is outside this iteration.
+
+AX enrichment is explicitly unavailable on the Mac prototype. Do not treat successful compilation, native pixel fixture tests or packaging as proof of desktop capture, permission, microphone, shortcut, focus or click-through behavior. Verify those on the physical Mac. The local bundle references this checkout's workers/venv; never ship its absolute runtime configuration as a portable installer.
+
 ## Contracts to preserve
 
 1. **The native session is authoritative.** Workers propose updates. Validate schemas, known IDs, exact source evidence and revisions before applying them. Never drop collected words because inference failed.
