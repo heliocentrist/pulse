@@ -6,19 +6,19 @@ Target machine: owner's M5 Mac, latest macOS (exact version still to record). Bu
 
 ## Verified implementation and results
 
-Code checkpoint: `7d6224e`. Later handoff/documentation commits do not change the implementation.
+Code checkpoint: `4500a17`. Later handoff/documentation commits do not change the implementation.
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| Mac native build and bridge | Passed on Apple Silicon; arm64 binary checked; locally signed app packaged | [Mac CI](https://github.com/heliocentrist/pulse/actions/runs/46926152265) |
+| Mac native build and bridge | Passed on Apple Silicon; arm64 binary checked; locally signed app packaged | [Mac CI](https://github.com/heliocentrist/pulse/actions/runs/46927036247) |
 | Mac native tests | 118 passed, 1 opt-in ignored | Same CI; includes native pixel color/row order, cross-language frame ABI, target identity, silent sampling and runtime relocation |
 | Mac Python contracts/eval harness | 130 passed | Same CI; no microphone, credentials or live model calls |
-| Windows main and optional guide native tests | 241 passed, 3 opt-in ignored | [Windows CI](https://github.com/heliocentrist/pulse/actions/runs/46926154746); repeated locally on the final implementation |
+| Windows main and optional guide native tests | 241 passed, 3 opt-in ignored | [Windows CI](https://github.com/heliocentrist/pulse/actions/runs/46927036236); repeated locally on the final implementation |
 | Windows Python contracts, optional guide and eval harness | 153 passed | Same Windows CI and local individual suite runs |
 | Windows visual regression | Generated report and transcript inspected in the port binary | Local native UI; no private recording used |
 | Windows drawing render smoke | 568 visible input callbacks over an 8-second generated preview; interval median 13.209 ms, p95 14.514 ms, max 24.933 ms | Local `.pulse/windows-port-ui-check/draw-profile.json`; not Mac/input/capture latency acceptance |
 
-The [developer binary artifact](https://github.com/heliocentrist/pulse/actions/runs/46926152265/artifacts/15630928423) is optional (CI retention: seven days). Building from source avoids relying on artifact expiry. The archive contains an arm64 developer executable, not a standalone installer. Configure and locally sign it with setup on the Mac before using it.
+The [developer binary artifact](https://github.com/heliocentrist/pulse/actions/runs/46927036247/artifacts/15629969657) is optional (CI retention: seven days). Building from source avoids relying on artifact expiry. The archive contains an arm64 developer executable, not a standalone installer. Configure and locally sign it with setup on the Mac before using it.
 
 No model/prompt/batching change was made. No private review, key, audio or sign-in state was uploaded or replayed. The source branch uses generated public fixtures for tests and previews.
 
@@ -38,7 +38,7 @@ Configure `feedback-app/.env` locally from its example, then `bash start-macos.s
 ## Implemented boundaries (compiled and tested where noted)
 
 - OS-selected platform services; existing Windows backend retained.
-- ScreenCaptureKit window/display images with source identity validation and no desktop fallback.
+- ScreenCaptureKit window/display images with source identity validation and no desktop fallback. The picker exposes Window/Screen only on Mac, with Screen Recording guidance when windows are missing.
 - Mac preview thumbnails, bounded local buffering and evidence capture using the shared review pipeline.
 - Carbon F8 down/up registration and capture shortcut; alternate F7/F9 via `--draw-key`; AppKit menu, cursor/display geometry, input-region timer and previous-app focus restoration. Physical key delivery and click-through still need desktop testing.
 - Central worker interpreter paths and runtime project discovery for the developer app bundle.

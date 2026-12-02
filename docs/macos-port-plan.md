@@ -1,6 +1,6 @@
 # Pulse: two-day macOS port
 
-Status: implementation plan, not implemented macOS support.
+Status: Windows preparation and native Mac CI are complete on `port/macos-poc`; physical-Mac validation is next. See [the implementation handoff](macos-port-status.md).
 
 ## Outcome and time budget
 
