@@ -9,7 +9,7 @@ permissions:
 jobs:
   main:
     name: Apple Silicon main app
-    runs-on: macos-26
+    runs-on: macos-15
     env:
       MACOSX_DEPLOYMENT_TARGET: '15.0'
     steps:

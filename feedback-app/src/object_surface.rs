@@ -188,7 +188,7 @@ impl Review {
                             ui.painter().text(
                                 save.center(),
                                 egui::Align2::CENTER_CENTER,
-                                "Release F8",
+                                format!("Release {}", platform::draw_key_label()),
                                 o::body(11.),
                                 o::INK,
                             );
@@ -396,7 +396,7 @@ impl Review {
                         ui.painter().text(
                             tag.center(),
                             egui::Align2::CENTER_CENTER,
-                            "Release F8 to save",
+                            format!("Release {} to save", platform::draw_key_label()),
                             o::display(12.),
                             o::INK,
                         );

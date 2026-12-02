@@ -1036,3 +1036,5 @@ mod capture_region_tests {
 }
 
 pub fn release_capture() { crate::window_capture::release(); }
+
+pub fn draw_key_label()->&'static str { "F8" }

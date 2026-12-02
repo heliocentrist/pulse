@@ -11,7 +11,7 @@
 #include <math.h>
 
 static char *json(id value) {
-    NSData *data=[NSJSONSerialization dataWithJSONObject:value options:0 error:nil];
+    NSData *data=[NSJSONSerialization dataWithJSONObject:value options:0 error:NULL];
     return data?strndup(data.bytes,data.length):strdup("null");
 }
 void pulse_free(void *ptr){free(ptr);}
@@ -21,7 +21,7 @@ int pulse_screen_permission(int request){
 }
 static NSArray *windows(void){return CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly|kCGWindowListExcludeDesktopElements,kCGNullWindowID));}
 static NSDictionary *window_info(uint32_t ident,uint32_t pid){
-    for(NSDictionary *w in windows())if([w[(id)kCGWindowNumber] unsignedIntValue]==ident && [w[(id)kCGWindowOwnerPID] unsignedIntValue]==pid && pid!=getpid() && [w[(id)kCGWindowLayer] intValue]==0)return w;
+    for(NSDictionary *w in windows())if([w[(id)kCGWindowNumber] unsignedIntValue]==ident && [w[(id)kCGWindowOwnerPID] unsignedIntValue]==pid && pid!=(uint32_t)getpid() && [w[(id)kCGWindowLayer] intValue]==0)return w;
     return nil;
 }
 int pulse_validate(int mode,uint32_t ident,uint32_t pid){
@@ -38,7 +38,7 @@ char *pulse_targets(void){@autoreleasepool{
     }
     for(NSDictionary *w in windows()){
         uint32_t pid=[w[(id)kCGWindowOwnerPID] unsignedIntValue];NSString *title=w[(id)kCGWindowName];
-        if(!title.length||pid==getpid()||[w[(id)kCGWindowLayer] intValue]!=0)continue;
+        if(!title.length||pid==(uint32_t)getpid()||[w[(id)kCGWindowLayer] intValue]!=0)continue;
         [result addObject:@{@"mode":@"selected_window",@"title":title,@"pid":@(pid),@"native":@{@"kind":@"macos_window",@"window_id":w[(id)kCGWindowNumber]}}];
     }
     return json(result);
@@ -57,9 +57,10 @@ int pulse_capture(int mode,uint32_t ident,uint32_t pid,size_t max,PulseFrame *ou
     dispatch_semaphore_t listed=dispatch_semaphore_create(0);
     __block SCShareableContent *content=nil;__block NSError *listingError=nil;
     [SCShareableContent getShareableContentExcludingDesktopWindows:YES onScreenWindowsOnly:YES completionHandler:^(SCShareableContent *c,NSError *e){content=c;listingError=e;dispatch_semaphore_signal(listed);}];
-    if(dispatch_semaphore_wait(listed,dispatch_time(DISPATCH_TIME_NOW,3*NSEC_PER_SEC))!=0||!content){snprintf(out->error,512,"Screen source lookup failed: %s",listingError.localizedDescription.UTF8String?:"timed out");return 0;}
+    if(dispatch_semaphore_wait(listed,dispatch_time(DISPATCH_TIME_NOW,3*NSEC_PER_SEC))!=0){snprintf(out->error,512,"Screen source lookup timed out.");return 0;}
+    if(!content){snprintf(out->error,512,"Screen source lookup failed: %s",listingError.localizedDescription.UTF8String?:"timed out");return 0;}
     SCContentFilter *filter=nil;CGRect bounds=CGRectZero;
-    if(mode==1){for(SCWindow *w in content.windows)if(w.windowID==ident&&w.owningApplication.processID==pid){filter=[[SCContentFilter alloc]initWithDesktopIndependentWindow:w];bounds=w.frame;break;}}
+    if(mode==1){for(SCWindow *w in content.windows)if(w.windowID==ident&&(uint32_t)w.owningApplication.processID==pid){filter=[[SCContentFilter alloc]initWithDesktopIndependentWindow:w];bounds=w.frame;break;}}
     else if(mode==2){for(SCDisplay *d in content.displays)if(d.displayID==ident){
         NSMutableArray *excluded=[NSMutableArray array];for(SCRunningApplication *app in content.applications)if(app.processID==getpid())[excluded addObject:app];
         filter=[[SCContentFilter alloc]initWithDisplay:d excludingApplications:excluded exceptingWindows:@[]];bounds=d.frame;break;

@@ -350,13 +350,13 @@ extern "C" fn hotkey(event: c_int) {
 }
 pub fn capture_hotkey(tx: Sender<crate::Message>, ctx: eframe::egui::Context) {
     let _ = HOTKEYS.set((tx.clone(), ctx));
-    let key = match std::env::var("PULSE_DRAW_KEY").as_deref() {
-        Ok("F7") => 98,
-        Ok("F9") => 101,
+    let key = match draw_key_label() {
+        "F7" => 98,
+        "F9" => 101,
         _ => 100,
     };
     if unsafe { pulse_hotkeys(hotkey, key) } != 3 {
-        let _=tx.send(crate::Message::Status("A review shortcut is unavailable. Check macOS keyboard shortcuts or set PULSE_DRAW_KEY=F7/F8/F9 and restart.".into()));
+        let _=tx.send(crate::Message::Status("A review shortcut is unavailable. Check macOS keyboard shortcuts or restart with --draw-key F7 or --draw-key F9.".into()));
     }
 }
 
@@ -400,3 +400,21 @@ mod tests {
 
 // Screenshot requests own their buffers; there is no persistent capture session.
 pub fn release_capture() {}
+
+/// CLI survives LaunchServices' restricted GUI environment; retain a single key.
+pub fn draw_key_label() -> &'static str {
+    static KEY: OnceLock<&'static str> = OnceLock::new();
+    KEY.get_or_init(|| {
+        let args: Vec<_> = std::env::args().collect();
+        let value = args
+            .windows(2)
+            .find(|p| p[0] == "--draw-key")
+            .map(|p| p[1].clone())
+            .or_else(|| std::env::var("PULSE_DRAW_KEY").ok());
+        match value.as_deref() {
+            Some("F7") => "F7",
+            Some("F9") => "F9",
+            _ => "F8",
+        }
+    })
+}
