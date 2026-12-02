@@ -1,0 +1,41 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Native workspace
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install Rust stable
+        run: rustup toolchain install stable --profile minimal
+      - name: Build both deliverables
+        run: cargo +stable build --workspace --locked
+      - name: Offline native tests
+        run: cargo +stable test --workspace --locked
+
+  python:
+    name: Offline worker contracts
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install worker dependencies
+        run: python -m pip install -r requirements-dev.txt -r prototypes/guided-review/requirements.txt
+      - name: Main worker contracts
+        run: python -m pytest feedback-app/tests -q
+      - name: Optional guide contracts
+        run: python -m pytest prototypes/guided-review/tests -q
+      - name: Evaluation harness contracts
+        run: python -m pytest evals/tests -q
+      - name: Check documentation and publication boundary
+        run: python scripts/check_repository.py

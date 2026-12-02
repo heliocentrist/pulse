@@ -1,0 +1,34 @@
+[
+  {
+    "role": "topic",
+    "cases": 13,
+    "first_mean": 3.858974358974359,
+    "repeat_mean": 3.8461538461538463,
+    "latency_median_ms": 2390,
+    "latency_max_ms": 3203
+  },
+  {
+    "role": "dialogue",
+    "cases": 17,
+    "first_mean": 3.7892156862745097,
+    "repeat_mean": 3.8480392156862746,
+    "latency_median_ms": 3406,
+    "latency_max_ms": 6640
+  },
+  {
+    "role": "vision",
+    "cases": 6,
+    "first_mean": 3.9166666666666665,
+    "repeat_mean": 3.861111111111111,
+    "latency_median_ms": 4820.5,
+    "latency_max_ms": 6015
+  },
+  {
+    "role": "organizer",
+    "cases": 4,
+    "first_mean": 4.0,
+    "repeat_mean": 4.0,
+    "latency_median_ms": 8047.0,
+    "latency_max_ms": 11672
+  }
+]

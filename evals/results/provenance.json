@@ -1,0 +1,34 @@
+{
+  "published_at": "2026-12-02",
+  "method": "Whitelisted aggregate fields and documented scalar extracts. No narration, screenshots, raw requests, private local paths or judge quotations.",
+  "sources": [
+    {
+      "artifact": "codex-role-routing-20261107/metrics.json",
+      "sha256": "50c6548da752931f0de0178abd34454f5c8b161c10039a33a18a57a0d4d89731"
+    },
+    {
+      "artifact": "codex-role-routing-20261107/consistency.json",
+      "sha256": "42c144cfb5cd8c7223ddcca3c7806f08f96ce3de87849833645331e5253a42c5"
+    },
+    {
+      "artifact": "context-strategies-codex-20261107/detailed-metrics.json",
+      "sha256": "3fbc5a4ddf374be503b3a186ef319f455e16e47ee4a0e9f16d2a79c92b3dd497"
+    },
+    {
+      "artifact": "codex-role-routing-20261107/evaluation-usage.json",
+      "sha256": "18edb52fc38d267ab5250a8c01820f61360e50db6a85d9384b6e9e72b0d56adb"
+    },
+    {
+      "artifact": "append-only-20261103/comparison.json",
+      "sha256": "b36c7383493a24e6b2cdb2cee3963bf69ef434db34a6bcea02eab840961882c2"
+    },
+    {
+      "artifact": "consolidated-organizer-20261104/comparison.json",
+      "sha256": "7642153b896df1d98c6a49399cd78c3210fbce32dc0067fa938ac8b404455681"
+    },
+    {
+      "artifact": "simple-final-20261104/comparison.json",
+      "sha256": "6110235de45749a81bf4084027423daf465635e16c56846e82370a98b68d9f3d"
+    }
+  ]
+}

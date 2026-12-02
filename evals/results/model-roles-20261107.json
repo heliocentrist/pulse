@@ -1,0 +1,658 @@
+[
+  {
+    "model": "gpt-6-luna",
+    "role": "topic",
+    "n": 77,
+    "completed": 72,
+    "scored": 77,
+    "mean_score": 3.447,
+    "first_pass_utility_score": 3.22,
+    "minimum_score": 2.0,
+    "latency_median_ms": 2195.5,
+    "latency_p95_ms": 2844,
+    "latency_max_ms": 8875,
+    "latency_p95_all_attempts_ms": 9344,
+    "tokens": {
+      "prompt_tokens": 699799,
+      "output_tokens": 1267,
+      "cached_tokens": 462848,
+      "reasoning_tokens": 0
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": [
+      "topic-019",
+      "topic-020",
+      "topic-041",
+      "topic-042",
+      "topic-061"
+    ]
+  },
+  {
+    "model": "gpt-6-luna",
+    "role": "dialogue",
+    "n": 75,
+    "completed": 75,
+    "scored": 75,
+    "mean_score": 3.797,
+    "first_pass_utility_score": 3.797,
+    "minimum_score": 2.0,
+    "latency_median_ms": 2531,
+    "latency_p95_ms": 9282,
+    "latency_max_ms": 10656,
+    "latency_p95_all_attempts_ms": 9282,
+    "tokens": {
+      "prompt_tokens": 793523,
+      "output_tokens": 2514,
+      "cached_tokens": 496256,
+      "reasoning_tokens": 0
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [
+      "dialogue-063"
+    ],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "gpt-6-luna",
+    "role": "vision",
+    "n": 38,
+    "completed": 38,
+    "scored": 38,
+    "mean_score": 3.43,
+    "first_pass_utility_score": 3.43,
+    "minimum_score": 2.0,
+    "latency_median_ms": 4422.0,
+    "latency_p95_ms": 10938,
+    "latency_max_ms": 11906,
+    "latency_p95_all_attempts_ms": 10938,
+    "tokens": {
+      "prompt_tokens": 399874,
+      "output_tokens": 5068,
+      "cached_tokens": 188160,
+      "reasoning_tokens": 0
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [
+      "vision-003",
+      "vision-005",
+      "vision-008",
+      "vision-011",
+      "vision-012",
+      "vision-013",
+      "vision-014",
+      "vision-017",
+      "vision-018",
+      "vision-019",
+      "vision-031",
+      "vision-033",
+      "vision-034",
+      "vision-035",
+      "vision-037"
+    ],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "gpt-6-luna",
+    "role": "organizer",
+    "n": 16,
+    "completed": 13,
+    "scored": 15,
+    "mean_score": 3.194,
+    "first_pass_utility_score": 2.526,
+    "minimum_score": 0.6666666666666666,
+    "latency_median_ms": 7328,
+    "latency_p95_ms": 12265,
+    "latency_max_ms": 12265,
+    "latency_p95_all_attempts_ms": 12265,
+    "tokens": {
+      "prompt_tokens": 391350,
+      "output_tokens": 5022,
+      "cached_tokens": 47104,
+      "reasoning_tokens": 718
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [
+      "organizer-003",
+      "organizer-008"
+    ],
+    "first_pass_failure_cases": [
+      "organizer-005",
+      "organizer-009",
+      "organizer-013"
+    ]
+  },
+  {
+    "model": "gpt-6-luna",
+    "role": "report",
+    "n": 2,
+    "completed": 2,
+    "scored": 2,
+    "mean_score": 3.2,
+    "first_pass_utility_score": 3.2,
+    "minimum_score": 3.2,
+    "latency_median_ms": 18093.5,
+    "latency_p95_ms": 20500,
+    "latency_max_ms": 20500,
+    "latency_p95_all_attempts_ms": 20500,
+    "tokens": {
+      "prompt_tokens": 56492,
+      "output_tokens": 1532,
+      "cached_tokens": 0,
+      "reasoning_tokens": 274
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "gpt-6-sol",
+    "role": "topic",
+    "n": 77,
+    "completed": 70,
+    "scored": 77,
+    "mean_score": 3.811,
+    "first_pass_utility_score": 3.47,
+    "minimum_score": 2.25,
+    "latency_median_ms": 2538.5,
+    "latency_p95_ms": 4562,
+    "latency_max_ms": 8954,
+    "latency_p95_all_attempts_ms": 9859,
+    "tokens": {
+      "prompt_tokens": 672662,
+      "output_tokens": 1878,
+      "cached_tokens": 523520,
+      "reasoning_tokens": 623
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": [
+      "topic-014",
+      "topic-015",
+      "topic-031",
+      "topic-032",
+      "topic-049",
+      "topic-065",
+      "topic-066"
+    ]
+  },
+  {
+    "model": "gpt-6-sol",
+    "role": "dialogue",
+    "n": 75,
+    "completed": 75,
+    "scored": 75,
+    "mean_score": 3.89,
+    "first_pass_utility_score": 3.89,
+    "minimum_score": 2.0,
+    "latency_median_ms": 2547,
+    "latency_p95_ms": 9718,
+    "latency_max_ms": 10203,
+    "latency_p95_all_attempts_ms": 9718,
+    "tokens": {
+      "prompt_tokens": 793478,
+      "output_tokens": 2093,
+      "cached_tokens": 626816,
+      "reasoning_tokens": 208
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "gpt-6-sol",
+    "role": "vision",
+    "n": 38,
+    "completed": 38,
+    "scored": 38,
+    "mean_score": 3.952,
+    "first_pass_utility_score": 3.952,
+    "minimum_score": 3.0,
+    "latency_median_ms": 4632.5,
+    "latency_p95_ms": 6094,
+    "latency_max_ms": 7188,
+    "latency_p95_all_attempts_ms": 6094,
+    "tokens": {
+      "prompt_tokens": 399874,
+      "output_tokens": 5215,
+      "cached_tokens": 277760,
+      "reasoning_tokens": 245
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "gpt-6-sol",
+    "role": "organizer",
+    "n": 16,
+    "completed": 16,
+    "scored": 16,
+    "mean_score": 3.51,
+    "first_pass_utility_score": 3.51,
+    "minimum_score": 0.6666666666666666,
+    "latency_median_ms": 8234.5,
+    "latency_p95_ms": 11422,
+    "latency_max_ms": 11422,
+    "latency_p95_all_attempts_ms": 11422,
+    "tokens": {
+      "prompt_tokens": 391350,
+      "output_tokens": 5096,
+      "cached_tokens": 218112,
+      "reasoning_tokens": 1347
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [
+      "organizer-006",
+      "organizer-008"
+    ],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "gpt-6-sol",
+    "role": "report",
+    "n": 2,
+    "completed": 2,
+    "scored": 2,
+    "mean_score": 3.7,
+    "first_pass_utility_score": 3.7,
+    "minimum_score": 3.6,
+    "latency_median_ms": 24398.5,
+    "latency_p95_ms": 25500,
+    "latency_max_ms": 25500,
+    "latency_p95_all_attempts_ms": 25500,
+    "tokens": {
+      "prompt_tokens": 56500,
+      "output_tokens": 2256,
+      "cached_tokens": 0,
+      "reasoning_tokens": 406
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "gpt-5.6-terra",
+    "role": "topic",
+    "n": 77,
+    "completed": 69,
+    "scored": 77,
+    "mean_score": 3.367,
+    "first_pass_utility_score": 3.008,
+    "minimum_score": 0.75,
+    "latency_median_ms": 2546,
+    "latency_p95_ms": 4641,
+    "latency_max_ms": 5922,
+    "latency_p95_all_attempts_ms": 10015,
+    "tokens": {
+      "prompt_tokens": 646616,
+      "output_tokens": 2115,
+      "cached_tokens": 396032,
+      "reasoning_tokens": 887
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [
+      "topic-070",
+      "topic-071"
+    ],
+    "first_pass_failure_cases": [
+      "topic-014",
+      "topic-015",
+      "topic-032",
+      "topic-033",
+      "topic-046",
+      "topic-047",
+      "topic-065",
+      "topic-066"
+    ]
+  },
+  {
+    "model": "gpt-5.6-terra",
+    "role": "dialogue",
+    "n": 75,
+    "completed": 75,
+    "scored": 75,
+    "mean_score": 3.904,
+    "first_pass_utility_score": 3.904,
+    "minimum_score": 2.0,
+    "latency_median_ms": 3844,
+    "latency_p95_ms": 10453,
+    "latency_max_ms": 12172,
+    "latency_p95_all_attempts_ms": 10453,
+    "tokens": {
+      "prompt_tokens": 767838,
+      "output_tokens": 6094,
+      "cached_tokens": 439040,
+      "reasoning_tokens": 3840
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "gpt-5.6-terra",
+    "role": "vision",
+    "n": 38,
+    "completed": 38,
+    "scored": 38,
+    "mean_score": 3.879,
+    "first_pass_utility_score": 3.879,
+    "minimum_score": 3.0,
+    "latency_median_ms": 7085.5,
+    "latency_p95_ms": 10719,
+    "latency_max_ms": 11016,
+    "latency_p95_all_attempts_ms": 10719,
+    "tokens": {
+      "prompt_tokens": 386878,
+      "output_tokens": 7541,
+      "cached_tokens": 143360,
+      "reasoning_tokens": 2709
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [
+      "vision-001"
+    ],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "gpt-5.6-terra",
+    "role": "organizer",
+    "n": 16,
+    "completed": 14,
+    "scored": 14,
+    "mean_score": 3.536,
+    "first_pass_utility_score": 3.094,
+    "minimum_score": 2.25,
+    "latency_median_ms": 9492.0,
+    "latency_p95_ms": 16406,
+    "latency_max_ms": 16406,
+    "latency_p95_all_attempts_ms": 16406,
+    "tokens": {
+      "prompt_tokens": 385880,
+      "output_tokens": 4920,
+      "cached_tokens": 28160,
+      "reasoning_tokens": 1542
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": [
+      "organizer-012",
+      "organizer-013"
+    ]
+  },
+  {
+    "model": "gpt-5.6-terra",
+    "role": "report",
+    "n": 2,
+    "completed": 2,
+    "scored": 2,
+    "mean_score": 3.7,
+    "first_pass_utility_score": 3.7,
+    "minimum_score": 3.6,
+    "latency_median_ms": 24773.0,
+    "latency_p95_ms": 26187,
+    "latency_max_ms": 26187,
+    "latency_p95_all_attempts_ms": 26187,
+    "tokens": {
+      "prompt_tokens": 55816,
+      "output_tokens": 1678,
+      "cached_tokens": 0,
+      "reasoning_tokens": 349
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "gpt-6-astra",
+    "role": "topic",
+    "n": 77,
+    "completed": 68,
+    "scored": 77,
+    "mean_score": 3.829,
+    "first_pass_utility_score": 3.4,
+    "minimum_score": 2.0,
+    "latency_median_ms": 3547.0,
+    "latency_p95_ms": 6546,
+    "latency_max_ms": 8157,
+    "latency_p95_all_attempts_ms": 10796,
+    "tokens": {
+      "prompt_tokens": 664265,
+      "output_tokens": 2097,
+      "cached_tokens": 313344,
+      "reasoning_tokens": 852
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": [
+      "topic-012",
+      "topic-013",
+      "topic-023",
+      "topic-024",
+      "topic-037",
+      "topic-050",
+      "topic-051",
+      "topic-063",
+      "topic-064"
+    ]
+  },
+  {
+    "model": "gpt-6-astra",
+    "role": "dialogue",
+    "n": 75,
+    "completed": 75,
+    "scored": 75,
+    "mean_score": 3.924,
+    "first_pass_utility_score": 3.924,
+    "minimum_score": 2.0,
+    "latency_median_ms": 3281,
+    "latency_p95_ms": 10000,
+    "latency_max_ms": 11281,
+    "latency_p95_all_attempts_ms": 10000,
+    "tokens": {
+      "prompt_tokens": 793218,
+      "output_tokens": 2441,
+      "cached_tokens": 423936,
+      "reasoning_tokens": 441
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "gpt-6-astra",
+    "role": "vision",
+    "n": 38,
+    "completed": 38,
+    "scored": 38,
+    "mean_score": 3.537,
+    "first_pass_utility_score": 3.537,
+    "minimum_score": 3.0,
+    "latency_median_ms": 8773.5,
+    "latency_p95_ms": 13015,
+    "latency_max_ms": 15141,
+    "latency_p95_all_attempts_ms": 13015,
+    "tokens": {
+      "prompt_tokens": 399722,
+      "output_tokens": 6497,
+      "cached_tokens": 80640,
+      "reasoning_tokens": 32
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "gpt-6-astra",
+    "role": "organizer",
+    "n": 16,
+    "completed": 16,
+    "scored": 16,
+    "mean_score": 3.906,
+    "first_pass_utility_score": 3.906,
+    "minimum_score": 2.5,
+    "latency_median_ms": 7406.5,
+    "latency_p95_ms": 12500,
+    "latency_max_ms": 12500,
+    "latency_p95_all_attempts_ms": 12500,
+    "tokens": {
+      "prompt_tokens": 391294,
+      "output_tokens": 3790,
+      "cached_tokens": 58624,
+      "reasoning_tokens": 152
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [
+      "organizer-008"
+    ],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "gpt-6-astra",
+    "role": "report",
+    "n": 2,
+    "completed": 2,
+    "scored": 2,
+    "mean_score": 3.8,
+    "first_pass_utility_score": 3.8,
+    "minimum_score": 3.8,
+    "latency_median_ms": 25445.5,
+    "latency_p95_ms": 26234,
+    "latency_max_ms": 26234,
+    "latency_p95_all_attempts_ms": 26234,
+    "tokens": {
+      "prompt_tokens": 56492,
+      "output_tokens": 2002,
+      "cached_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "historical-openrouter-reference",
+    "role": "topic",
+    "n": 75,
+    "completed": 0,
+    "scored": 75,
+    "mean_score": 3.64,
+    "first_pass_utility_score": null,
+    "minimum_score": 2.0,
+    "latency_median_ms": null,
+    "latency_p95_ms": null,
+    "latency_max_ms": null,
+    "latency_p95_all_attempts_ms": null,
+    "tokens": {
+      "prompt_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "historical-openrouter-reference",
+    "role": "dialogue",
+    "n": 70,
+    "completed": 0,
+    "scored": 70,
+    "mean_score": 3.933,
+    "first_pass_utility_score": null,
+    "minimum_score": 2.0,
+    "latency_median_ms": null,
+    "latency_p95_ms": null,
+    "latency_max_ms": null,
+    "latency_p95_all_attempts_ms": null,
+    "tokens": {
+      "prompt_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "historical-openrouter-reference",
+    "role": "vision",
+    "n": 38,
+    "completed": 0,
+    "scored": 38,
+    "mean_score": 3.59,
+    "first_pass_utility_score": null,
+    "minimum_score": 2.6666666666666665,
+    "latency_median_ms": null,
+    "latency_p95_ms": null,
+    "latency_max_ms": null,
+    "latency_p95_all_attempts_ms": null,
+    "tokens": {
+      "prompt_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [
+      "vision-002",
+      "vision-006",
+      "vision-007",
+      "vision-017",
+      "vision-032",
+      "vision-034",
+      "vision-035"
+    ],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "historical-openrouter-reference",
+    "role": "organizer",
+    "n": 15,
+    "completed": 0,
+    "scored": 15,
+    "mean_score": 3.311,
+    "first_pass_utility_score": null,
+    "minimum_score": 1.5,
+    "latency_median_ms": null,
+    "latency_p95_ms": null,
+    "latency_max_ms": null,
+    "latency_p95_all_attempts_ms": null,
+    "tokens": {
+      "prompt_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [
+      "organizer-008"
+    ],
+    "first_pass_failure_cases": []
+  },
+  {
+    "model": "historical-openrouter-reference",
+    "role": "report",
+    "n": 2,
+    "completed": 0,
+    "scored": 2,
+    "mean_score": 2.9,
+    "first_pass_utility_score": null,
+    "minimum_score": 2.8,
+    "latency_median_ms": null,
+    "latency_p95_ms": null,
+    "latency_max_ms": null,
+    "latency_p95_all_attempts_ms": null,
+    "tokens": {
+      "prompt_tokens": 0,
+      "output_tokens": 0,
+      "cached_tokens": 0,
+      "reasoning_tokens": 0
+    },
+    "cost_usd": null,
+    "hard_flag_cases": [],
+    "first_pass_failure_cases": []
+  }
+]

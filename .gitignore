@@ -1,0 +1,33 @@
+# Credentials and local account state
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Reviews, settings, exports, private research and superseded prototypes
+/.pulse/
+/archive/
+/prototypes/guided-review/local-results/
+
+# Toolchains, dependencies and generated output
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+*.egg-info/
+node_modules/
+target/
+dist/
+*.tsbuildinfo
+test-results/
+playwright-report/
+*.log
+*.sqlite*
+*.db
+.DS_Store
+Thumbs.db
+/.idea/
+/.vscode/

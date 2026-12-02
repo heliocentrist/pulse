@@ -1,0 +1,2 @@
+-r ../../feedback-app/requirements.txt
+playwright>=1.49,<2

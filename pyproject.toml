@@ -1,0 +1,4 @@
+[tool.pytest.ini_options]
+testpaths = ["feedback-app/tests"]
+pythonpath = ["feedback-app/scripts"]
+addopts = "--import-mode=importlib"

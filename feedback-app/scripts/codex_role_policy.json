@@ -1,0 +1,35 @@
+{
+  "version": "codex-roles-20261107-v1",
+  "evaluation": "docs/evaluation.md#model-routing",
+  "rubric": "codex-roles-v1",
+  "profiles": {
+    "topic": {
+      "model": "gpt-6-sol",
+      "effort": "low"
+    },
+    "dialogue": {
+      "model": "gpt-6-sol",
+      "effort": "low"
+    },
+    "vision": {
+      "model": "gpt-6-sol",
+      "effort": "low"
+    },
+    "organizer": {
+      "model": "gpt-6-astra",
+      "effort": "medium"
+    },
+    "report": {
+      "model": "gpt-6-astra",
+      "effort": "medium"
+    }
+  },
+  "limitations": [
+    "One approved real review plus generated edge cases, not a general reliability guarantee.",
+    "The live organizer is provisional: one recorded batch missed a scope choice later recovered by the final report.",
+    "Both dialogue finalists sometimes overwrite an earlier expectation with a later status update; this failed the consistency gate.",
+    "Topic deadline misses remain; no untested default or alternate provider is substituted.",
+    "Subscription token use and plan limits apply; no per-request dollar cost is available."
+  ],
+  "status": "provisional"
+}

@@ -1,0 +1,8 @@
+# Production feedback app; guided browser exploration is optional and separate.
+httpx>=0.28,<1
+websockets>=15,<17
+sounddevice>=0.5,<1
+jsonschema>=4.23,<5
+truststore>=0.10.5,<1
+python-dotenv>=1,<2
+Pillow>=11,<14

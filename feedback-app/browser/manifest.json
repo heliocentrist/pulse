@@ -1,0 +1,8 @@
+{
+  "manifest_version":3,"name":"Pulse Review context","version":"0.2.0",
+  "description":"Review one explicitly selected browser tab with the native Pulse companion.",
+  "minimum_chrome_version":"116",
+  "permissions":["activeTab","scripting","nativeMessaging","tabCapture","offscreen"],
+  "background":{"service_worker":"background.js"},
+  "action":{"default_title":"Review this tab with Pulse (click again to stop)"}
+}

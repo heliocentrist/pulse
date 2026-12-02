@@ -1,0 +1,11 @@
+{
+  "id": "studio-review-001",
+  "build_id": "guided-demo-v1",
+  "review_url": "http://127.0.0.1:8798/",
+  "build_probe": {"selector": "meta[name='pulse-build']", "attribute": "content"},
+  "changes": [
+    {"id":"invite-flow","revision":"invite-v1","title":"Invite collaborators","intent":"Make it easy to invite an editor or viewer, with clear confirmation and existing-member handling.","summary":"Added invitation form and local confirmation/error states on the Team page.","agent_id":"builder-invitations"},
+    {"id":"annual-pricing","revision":"pricing-v1","title":"Explain annual billing","intent":"Help users understand the monthly equivalent and total annual charge before starting a trial.","summary":"Added Monthly and Annual choices on the Pricing page. Trial action is a local preview only.","agent_id":"builder-pricing"}
+  ],
+  "known_limitations": ["Generated local preview. No messages or payments are sent.","Existing-member test address: member@example.test."]
+}

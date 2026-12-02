@@ -1,0 +1,24 @@
+{
+  "backend": "openrouter",
+  "model": "anthropic/claude-haiku-5.5",
+  "providers": [
+    "google-vertex"
+  ],
+  "zdr": true,
+  "visual_pipeline": true,
+  "cache_instructions": true,
+  "visual_model": "google/gemini-3.5-flash-lite",
+  "visual_providers": [
+    "google-vertex"
+  ],
+  "speech_model": "universal-3-6-pro",
+  "speech_mode": "balanced",
+  "speech_host": "streaming.assemblyai.com",
+  "organizer_model": "anthropic/claude-sonnet-5.5",
+  "organizer_providers": [
+    "google-vertex"
+  ],
+  "append_only_organizer": true,
+  "visual_context_strategy": "baseline",
+  "model_image_max_edge": 960
+}

@@ -1,0 +1,4 @@
+/target/
+/browser/native-host.json
+__pycache__/
+.env

@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "started_at_ms": 1000000,
+  "ended_at_ms": 1224000,
+  "active_duration_ms": 224000,
+  "recording_started": true,
+  "captures": [
+    {
+      "id": "team",
+      "at_ms": 1005000,
+      "image": "team.png",
+      "origin": [
+        0,
+        0
+      ],
+      "size": [
+        1200,
+        720
+      ],
+      "cursor": [
+        600,
+        360
+      ],
+      "window": "Studio prototype",
+      "elements": [],
+      "accessibility_status": "Generated example",
+      "browser": null
+    },
+    {
+      "id": "pricing",
+      "at_ms": 1045000,
+      "image": "pricing.png",
+      "origin": [
+        0,
+        0
+      ],
+      "size": [
+        1200,
+        720
+      ],
+      "cursor": [
+        600,
+        360
+      ],
+      "window": "Studio prototype",
+      "elements": [],
+      "accessibility_status": "Generated example",
+      "browser": null
+    }
+  ],
+  "strokes": [],
+  "notes": [
+    {
+      "id": "q-billing",
+      "at_ms": 1053000,
+      "frame_id": "pricing",
+      "point": null,
+      "text": "Should annual billing show the monthly equivalent or the annual total?",
+      "kind": "Question",
+      "author": "Agent",
+      "resolved": true,
+      "answer": "Show both, with the annual total clearly visible.",
+      "element": null,
+      "source": "Generated example",
+      "subject": "Annual billing",
+      "source_note_ids": [],
+      "answer_note_ids": [
+        "speech-2"
+      ],
+      "updated_at_ms": 1060000
+    },
+    {
+      "id": "speech-0",
+      "at_ms": 1008000,
+      "frame_id": "team",
+      "point": null,
+      "text": "The role descriptions are useful. Keep them close to the role selector so people understand the permission before inviting someone.",
+      "kind": "Raw",
+      "author": "You",
+      "resolved": false,
+      "element": null,
+      "source": "Generated example"
+    },
+    {
+      "id": "speech-1",
+      "at_ms": 1047000,
+      "frame_id": "pricing",
+      "point": null,
+      "text": "The annual total is here, but it is easy to miss. Give it the same prominence as the monthly equivalent.",
+      "kind": "Raw",
+      "author": "You",
+      "resolved": false,
+      "element": null,
+      "source": "Generated example"
+    },
+    {
+      "id": "speech-2",
+      "at_ms": 1059000,
+      "frame_id": "pricing",
+      "point": null,
+      "text": "Show both amounts. The annual total should be clear before someone starts a trial.",
+      "kind": "Raw",
+      "author": "You",
+      "resolved": false,
+      "element": null,
+      "source": "Generated example"
+    },
+    {
+      "id": "speech-3",
+      "at_ms": 1075000,
+      "frame_id": "pricing",
+      "point": null,
+      "text": "Rename Start trial to Try Studio. Keep the action in the same position.",
+      "kind": "Raw",
+      "author": "You",
+      "resolved": false,
+      "element": null,
+      "source": "Generated example"
+    }
+  ],
+  "transcript": [
+    {
+      "at_ms": 1008000,
+      "started_at_ms": 1005000,
+      "ended_at_ms": 1008000,
+      "words": [],
+      "visual_frames": [
+        "team"
+      ],
+      "in_reply_to": null,
+      "note_id": "speech-0",
+      "text": "The role descriptions are useful. Keep them close to the role selector so people understand the permission before inviting someone.",
+      "confidence": 1.0,
+      "frame_id": "team"
+    },
+    {
+      "at_ms": 1047000,
+      "started_at_ms": 1044000,
+      "ended_at_ms": 1047000,
+      "words": [],
+      "visual_frames": [
+        "pricing"
+      ],
+      "in_reply_to": null,
+      "note_id": "speech-1",
+      "text": "The annual total is here, but it is easy to miss. Give it the same prominence as the monthly equivalent.",
+      "confidence": 1.0,
+      "frame_id": "pricing"
+    },
+    {
+      "at_ms": 1059000,
+      "started_at_ms": 1056000,
+      "ended_at_ms": 1059000,
+      "words": [],
+      "visual_frames": [
+        "pricing"
+      ],
+      "in_reply_to": "q-billing",
+      "note_id": "speech-2",
+      "text": "Show both amounts. The annual total should be clear before someone starts a trial.",
+      "confidence": 1.0,
+      "frame_id": "pricing"
+    },
+    {
+      "at_ms": 1075000,
+      "started_at_ms": 1072000,
+      "ended_at_ms": 1075000,
+      "words": [],
+      "visual_frames": [
+        "pricing"
+      ],
+      "in_reply_to": null,
+      "note_id": "speech-3",
+      "text": "Rename Start trial to Try Studio. Keep the action in the same position.",
+      "confidence": 1.0,
+      "frame_id": "pricing"
+    }
+  ],
+  "summary": "",
+  "quick_summary": "Make billing easier to understand, clarify the trial action and preserve the helpful invitation guidance.",
+  "final_report": {
+    "title": "Studio review",
+    "summary": "A focused review of invitation permissions and annual billing.",
+    "items": [
+      {
+        "title": "Make annual billing explicit",
+        "kind": "Change",
+        "detail": "Give the annual total equal prominence to the monthly equivalent. Show both amounts before the trial action so the billing commitment is clear.",
+        "frame_ids": [
+          "pricing"
+        ]
+      },
+      {
+        "title": "Use a clearer trial action",
+        "kind": "Change",
+        "detail": "Rename “Start trial” to “Try Studio”, keeping its current position and destination.",
+        "frame_ids": []
+      },
+      {
+        "title": "Keep the role descriptions",
+        "kind": "Observation",
+        "detail": "The explanation of Editor and Viewer permissions is useful. Preserve it beside the selector when refining the invitation form.",
+        "frame_ids": [
+          "team"
+        ]
+      }
+    ]
+  },
+  "live_topics": [
+    {
+      "id": "theme-0",
+      "at_ms": 1000000,
+      "title": "Make annual billing explicit",
+      "summary": "Give the annual total equal prominence to the monthly equivalent. Show both amounts before the trial action so the billing commitment is clear.",
+      "frame_ids": [
+        "pricing"
+      ]
+    },
+    {
+      "id": "theme-1",
+      "at_ms": 1001000,
+      "title": "Use a clearer trial action",
+      "summary": "Rename “Start trial” to “Try Studio”, keeping its current position and destination.",
+      "frame_ids": []
+    },
+    {
+      "id": "theme-2",
+      "at_ms": 1002000,
+      "title": "Keep the role descriptions",
+      "summary": "The explanation of Editor and Viewer permissions is useful. Preserve it beside the selector when refining the invitation form.",
+      "frame_ids": [
+        "team"
+      ]
+    }
+  ],
+  "review_events": [
+    {
+      "at_ms": 1053000,
+      "kind": "question",
+      "text": "Should annual billing show the monthly equivalent or the annual total?",
+      "related_id": "q-billing"
+    },
+    {
+      "at_ms": 1059000,
+      "kind": "answer",
+      "text": "Show both, with the annual total clearly visible.",
+      "related_id": "q-billing"
+    }
+  ]
+}

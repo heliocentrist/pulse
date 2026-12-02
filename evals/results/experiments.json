@@ -1,0 +1,241 @@
+{
+  "scope": "Historical aggregate observations; private recordings excluded; no new model runs implied.",
+  "append_only": {
+    "batches": 19,
+    "baseline": {
+      "organizer_cost_usd": 0.79689,
+      "input_tokens": 377361,
+      "cached_input_tokens": 35268,
+      "median_api_ms": 4422
+    },
+    "append": {
+      "organizer_cost_usd": 0.38944,
+      "input_tokens": 921378,
+      "cached_input_tokens": 831891,
+      "median_api_ms": 4296
+    },
+    "qualification": "One paired recorded-session run, identical batching and model/privacy routes. Cost improvement was not a latency improvement."
+  },
+  "consolidation": {
+    "batches": 18,
+    "event_json_reduction_pct": 49.3,
+    "input_token_reduction_pct": 35.0,
+    "organizer_api_cost_reduction_pct": 29.8,
+    "qualification": "Three fixed recorded reviews, no demonstrated latency win."
+  },
+  "final_report": {
+    "baseline": {
+      "calls": 5,
+      "cost_usd": 0.165695,
+      "wall_ms": 42532
+    },
+    "direct": {
+      "calls": 2,
+      "cost_usd": 0.025463,
+      "wall_ms": 10812
+    },
+    "qualification": "One recorded ending, warm-cache caveat; not a general two-call or price guarantee."
+  },
+  "context_strategies": {
+    "baseline": {
+      "calls": 125,
+      "turns": 33,
+      "turn_ms": {
+        "n": 33,
+        "p50": 23516,
+        "p95": 34016,
+        "max": 39218
+      },
+      "report_ms": {
+        "n": 4,
+        "p50": 19906.0,
+        "p95": 36375,
+        "max": 36375
+      },
+      "models": {
+        "gpt-6-sol": 87,
+        "gpt-6-astra": 38
+      },
+      "roles": {
+        "final_report": {
+          "calls": 5,
+          "tokens": {
+            "prompt_tokens": 96780,
+            "completion_tokens": 2704
+          },
+          "cache_tokens": 0,
+          "time_ms": {
+            "n": 5,
+            "p50": 15672,
+            "p95": 35781,
+            "max": 35781
+          }
+        },
+        "observer": {
+          "calls": 87,
+          "tokens": {
+            "prompt_tokens": 897434,
+            "completion_tokens": 11445
+          },
+          "cache_tokens": 689920,
+          "time_ms": {
+            "n": 87,
+            "p50": 9844,
+            "p95": 17828,
+            "max": 26172
+          }
+        },
+        "reply": {
+          "calls": 33,
+          "tokens": {
+            "prompt_tokens": 735563,
+            "completion_tokens": 8778
+          },
+          "cache_tokens": 190080,
+          "time_ms": {
+            "n": 33,
+            "p50": 8437,
+            "p95": 14813,
+            "max": 22453
+          }
+        }
+      }
+    },
+    "scene_delta": {
+      "calls": 126,
+      "turns": 33,
+      "turn_ms": {
+        "n": 33,
+        "p50": 39375,
+        "p95": 46907,
+        "max": 48969
+      },
+      "report_ms": {
+        "n": 4,
+        "p50": 21718.5,
+        "p95": 25265,
+        "max": 25265
+      },
+      "models": {
+        "gpt-6-sol": 88,
+        "gpt-6-astra": 38
+      },
+      "roles": {
+        "final_report": {
+          "calls": 5,
+          "tokens": {
+            "prompt_tokens": 98757,
+            "completion_tokens": 2984
+          },
+          "cache_tokens": 9472,
+          "time_ms": {
+            "n": 5,
+            "p50": 18078,
+            "p95": 24782,
+            "max": 24782
+          }
+        },
+        "observer": {
+          "calls": 88,
+          "tokens": {
+            "prompt_tokens": 1005927,
+            "completion_tokens": 39545
+          },
+          "cache_tokens": 770560,
+          "time_ms": {
+            "n": 88,
+            "p50": 10500.0,
+            "p95": 14125,
+            "max": 18187
+          }
+        },
+        "reviewer": {
+          "calls": 33,
+          "tokens": {
+            "prompt_tokens": 1114906,
+            "completion_tokens": 8582
+          },
+          "cache_tokens": 262656,
+          "time_ms": {
+            "n": 33,
+            "p50": 8313,
+            "p95": 13829,
+            "max": 14250
+          }
+        }
+      }
+    },
+    "scene_delta_crops": {
+      "calls": 126,
+      "turns": 33,
+      "turn_ms": {
+        "n": 33,
+        "p50": 39860,
+        "p95": 48046,
+        "max": 51313
+      },
+      "report_ms": {
+        "n": 4,
+        "p50": 20312.5,
+        "p95": 25094,
+        "max": 25094
+      },
+      "models": {
+        "gpt-6-sol": 88,
+        "gpt-6-astra": 38
+      },
+      "roles": {
+        "final_report": {
+          "calls": 5,
+          "tokens": {
+            "prompt_tokens": 96622,
+            "completion_tokens": 2809
+          },
+          "cache_tokens": 0,
+          "time_ms": {
+            "n": 5,
+            "p50": 17141,
+            "p95": 24672,
+            "max": 24672
+          }
+        },
+        "observer": {
+          "calls": 88,
+          "tokens": {
+            "prompt_tokens": 1007748,
+            "completion_tokens": 38638
+          },
+          "cache_tokens": 728832,
+          "time_ms": {
+            "n": 88,
+            "p50": 10360.0,
+            "p95": 14469,
+            "max": 19828
+          }
+        },
+        "reviewer": {
+          "calls": 33,
+          "tokens": {
+            "prompt_tokens": 1087265,
+            "completion_tokens": 8664
+          },
+          "cache_tokens": 235776,
+          "time_ms": {
+            "n": 33,
+            "p50": 8406,
+            "p95": 12250,
+            "max": 14875
+          }
+        }
+      }
+    }
+  },
+  "evaluation_usage": {
+    "recorded_attempts": 1207,
+    "prompt_tokens": 14231462,
+    "output_tokens": 238992,
+    "cached_input_tokens": 6296576,
+    "cost_usd": null,
+    "note": "Known usage across candidates, retries and judges; interrupted calls can lack usage. Not a typical-session estimate."
+  }
+}
