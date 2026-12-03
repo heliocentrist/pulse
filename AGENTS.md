@@ -44,11 +44,11 @@ Use the smallest relevant offline checks while editing, then run the affected pa
 
 ## macOS prototype
 
-The `port/macos-poc` branch adds a developer macOS build of the primary app. Read `docs/macos-port-status.md` for verified results and physical-Mac tasks, and `docs/macos-setup.md` for setup. Use `bash setup-macos.sh`, `bash demo-macos.sh`, `bash start-macos.sh` and `bash test-macos.sh` on the Mac.
+The `port/macos-poc` branch adds a developer macOS build of the primary app. Read `docs/macos-port-status.md` for verified physical-Mac results and open tasks, and `docs/macos-setup.md` for setup. Use `bash setup-macos.sh`, `bash build-macos.sh`, `bash demo-macos.sh`, `bash start-macos.sh` and `bash test-macos.sh` on the Mac.
 
-`platform.rs` selects `platform_windows.rs` or `platform_macos.rs`. The in-process AppKit/ScreenCaptureKit bridge is `feedback-app/native/macos.m`, built only for macOS by `feedback-app/build.rs`. Keep Windows behavior isolated and test both native Windows packages after shared changes. macOS CI builds only `pulse-review`; the optional guide's Mac port is outside this iteration.
+`platform.rs` selects `platform_windows.rs` or `platform_macos.rs`. The in-process AppKit/ScreenCaptureKit/Carbon bridge is `feedback-app/native/macos.m`, built only for macOS by `feedback-app/build.rs`. Keep Windows behavior isolated and test both native Windows packages after shared changes. macOS CI builds only `pulse-review`; the optional guide's Mac port is outside this iteration.
 
-AX enrichment is explicitly unavailable on the Mac prototype. Do not treat successful compilation, native pixel fixture tests or packaging as proof of desktop capture, permission, microphone, shortcut, focus or click-through behavior. Verify those on the physical Mac. The local bundle references this checkout's workers/venv; never ship its absolute runtime configuration as a portable installer.
+On macOS, the default hold-to-draw key is `§` (`kVK_ISO_Section`), with `--draw-key` overrides (`Option+Space`, `` ` ``, `F7`, `F8`, `F9`). AX enrichment and isolated browser-tab capture remain explicitly unavailable on the Mac prototype. The local `.pulse/build/Pulse.app` bundle references this checkout's workers/venv; never ship its absolute runtime configuration as a portable installer.
 
 ## Contracts to preserve
 

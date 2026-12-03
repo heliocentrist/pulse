@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/heliocentrist/pulse/actions/workflows/checks.yml"><img src="https://github.com/heliocentrist/pulse/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
-  <img src="https://img.shields.io/badge/platform-Windows_11-35383e" alt="Windows 11">
+  <img src="https://img.shields.io/badge/platform-Windows_11_%7C_macOS_15%2B-35383e" alt="Windows 11 and macOS 15+">
   <img src="https://img.shields.io/badge/native-Rust_%2B_egui-35383e" alt="Rust and egui">
   <img src="https://img.shields.io/badge/status-working_prototype-f77518" alt="Working prototype">
 </p>
@@ -30,7 +30,7 @@ The goal is to make giving useful feedback feel like talking to a thoughtful tea
 
 1. **Choose the subject.** Select a window, screen or browser tab from a thumbnail picker.
 2. **Talk naturally.** The compact, draggable companion follows the review while staying out of the way.
-3. **Point when it helps.** Hold **F8**, draw on the captured view, then release to save it with the surrounding speech.
+3. **Point when it helps.** Hold **F8** on Windows (or **`§`** on macOS; configurable via `--draw-key`), draw on the captured view, then release to save it with the surrounding speech.
 4. **Keep the thread.** Topic and question bubbles provide lightweight feedback. Open the folder to see the live brief and transcript.
 5. **Finish with something useful.** Review the final brief, Q&A and attached evidence; copy or export Markdown for a teammate or implementation agent.
 
@@ -60,35 +60,26 @@ These are scoped observations from different experiments, not interchangeable be
 
 ## Run it
 
+Pulse builds natively from the same repository on **Windows 11** (primary target) and **macOS 15+ Apple Silicon** (developer prototype).
+
 ### Requirements
 
-- Windows 11, with the Rust stable toolchain and MSVC build tools.
-- Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+- **Windows 11**: Rust stable with MSVC build tools, Python 3.12, and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+- **macOS 15+ (Apple Silicon)**: Xcode Command Line Tools, Rust stable, Python 3.12, and [uv](https://docs.astral.sh/uv/getting-started/installation/). See [macOS setup](docs/macos-setup.md) for permissions, signing and shortcut notes.
 - A microphone for live reviews.
 
-```powershell
-git clone https://github.com/heliocentrist/pulse.git
-cd pulse
-.\setup.ps1
-```
+### Setup, demo and live review
 
-**Inspect the UI without credentials, audio capture or model calls:**
+| Step | Windows (PowerShell) | macOS (bash/zsh) |
+| --- | --- | --- |
+| Clone & setup | `.\setup.ps1` | `bash setup-macos.sh` |
+| Credential-free demo | `.\demo.ps1` (`-View Companion`) | `bash demo-macos.sh` (`companion` / `drawing`) |
+| Configure keys locally | `Copy-Item feedback-app/.env.example feedback-app/.env` | `cp feedback-app/.env.example feedback-app/.env` |
+| Start a live review | `.\start.ps1` | `bash start-macos.sh` |
 
-```powershell
-.\demo.ps1
-```
+The generated demo opens a completed review in the real native app without credentials, audio capture or model calls. It is copied to ignored local storage before launch; the checked-in example stays unchanged. This is a visual demonstration, not a simulated model-quality result.
 
-This opens a completed, generated review in the real native app. The demo is copied to ignored local storage before launch; the checked-in example stays unchanged. `./demo.ps1 -View Companion` opens the companion preview instead. This is a visual demonstration, not a simulated model-quality result.
-
-**Start a live review:**
-
-```powershell
-Copy-Item feedback-app/.env.example feedback-app/.env
-# Edit feedback-app/.env locally, then:
-.\start.ps1
-```
-
-The initial API route uses OpenRouter for model calls and AssemblyAI for speech. The optional Codex route uses an existing local ChatGPT sign-in and a provisional, evaluated role policy. Speech still requires AssemblyAI. Pulse does not silently substitute another provider when the configured connection fails. See [connection and capture setup](feedback-app/README.md).
+The initial API route uses OpenRouter for model calls and AssemblyAI for speech. The optional Codex route uses an existing local ChatGPT sign-in (`codex login`) and a provisional, evaluated role policy. Speech still requires AssemblyAI. Pulse does not silently substitute another provider when the configured connection fails. See [connection and capture setup](feedback-app/README.md) and [macOS developer setup](docs/macos-setup.md).
 
 ## Architecture at a glance
 
@@ -116,7 +107,8 @@ The native UI owns capture scope, timestamps and accepted session state. Python 
 
 | Location | Responsibility |
 | --- | --- |
-| [`feedback-app/src`](feedback-app/src) | Native UI, Windows capture, F8 drawing, temporal evidence and session state |
+| [`feedback-app/src`](feedback-app/src) | Native UI, platform facade (`platform_windows.rs` / `platform_macos.rs`), hold-to-draw, temporal evidence and session state |
+| [`feedback-app/native`](feedback-app/native) | In-process macOS AppKit / ScreenCaptureKit / Carbon bridge (compiled on macOS only) |
 | [`feedback-app/scripts`](feedback-app/scripts) | Speech, visual observation, conversation, organizer and report workers |
 | [`feedback-app/tests`](feedback-app/tests) | Offline model-contract and pipeline tests |
 | [`feedback-app/browser`](feedback-app/browser) | Optional Chrome/Edge tab-context extension and native messaging |
@@ -129,6 +121,8 @@ The primary app does not depend on Playwright or the guided-review prototype. Pr
 
 ## Build and test
 
+**Windows (PowerShell):**
+
 ```powershell
 .\build.ps1                    # Main native app
 .\build.ps1 -Release           # Release build
@@ -139,7 +133,15 @@ The primary app does not depend on Playwright or the guided-review prototype. Pr
 .\test.ps1 -Target Guided      # Optional prototype checks
 ```
 
-`cargo test` selects the feedback app; `cargo test --workspace` checks both native packages. Live provider tests are opt-in. The guide suite also exercises Chromium against a local test server; `setup.ps1 -Target Guided` installs that browser. CI runs these suites without credentials or a microphone. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
+**macOS (bash/zsh):**
+
+```bash
+bash build-macos.sh            # Rebuild and sign .pulse/build/Pulse.app
+bash build-macos.sh --release  # Release build
+bash test-macos.sh             # Main native, Python and eval checks
+```
+
+`cargo test` selects the feedback app; `cargo test --workspace` checks both native packages on Windows (the optional guided prototype is Windows-only). Live provider tests are opt-in. The guide suite also exercises Chromium against a local test server; `setup.ps1 -Target Guided` installs that browser. CI runs these suites without credentials or a microphone. See [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) and [macOS status](docs/macos-port-status.md).
 
 ## Status and limitations
 

@@ -75,14 +75,24 @@ char *pulse_targets(void) {
         return json(result);
     }
 }
+static double display_scale_id(CGDirectDisplayID display) {
+    CGDisplayModeRef mode = CGDisplayCopyDisplayMode(display);
+    double scale = 1.0;
+    if (mode) {
+        size_t logical_w = CGDisplayModeGetWidth(mode);
+        size_t pixel_w = CGDisplayModeGetPixelWidth(mode);
+        if (logical_w > 0 && pixel_w > 0)
+            scale = (double)pixel_w / (double)logical_w;
+        CGDisplayModeRelease(mode);
+    }
+    return scale > 0 ? scale : 1.0;
+}
 static double scale_at(CGPoint point) {
     CGDirectDisplayID display;
     uint32_t count;
-    if (CGGetDisplaysWithPoint(point, 1, &display, &count) == kCGErrorSuccess && count) {
-        CGRect b = CGDisplayBounds(display);
-        return b.size.width > 0 ? CGDisplayPixelsWide(display) / b.size.width : 1;
-    }
-    return 1;
+    if (CGGetDisplaysWithPoint(point, 1, &display, &count) == kCGErrorSuccess && count)
+        return display_scale_id(display);
+    return display_scale_id(CGMainDisplayID());
 }
 double pulse_display_scale(double x, double y) { return scale_at(CGPointMake(x, y)); }
 void pulse_cursor(double *x, double *y) {
@@ -168,11 +178,40 @@ int pulse_capture(int mode, uint32_t ident, uint32_t pid, size_t max, PulseFrame
         }
         SCContentFilter *filter = nil;
         CGRect bounds = CGRectZero;
+        CGRect sourceRect = CGRectZero;
+        BOOL useSourceRect = NO;
         if (mode == 1) {
             for (SCWindow *w in content.windows)
                 if (w.windowID == ident && (uint32_t)w.owningApplication.processID == pid) {
-                    filter = [[SCContentFilter alloc] initWithDesktopIndependentWindow:w];
-                    bounds = w.frame;
+                    SCDisplay *bestDisplay = nil;
+                    CGRect bestVisible = CGRectZero;
+                    double bestArea = 0.0;
+                    for (SCDisplay *d in content.displays) {
+                        CGRect inter = CGRectIntersection(w.frame, d.frame);
+                        if (!CGRectIsNull(inter) && !CGRectIsEmpty(inter)) {
+                            double area = inter.size.width * inter.size.height;
+                            if (area > bestArea) {
+                                bestArea = area;
+                                bestDisplay = d;
+                                bestVisible = inter;
+                            }
+                        }
+                    }
+                    if (bestDisplay) {
+                        // Display-including filter captures only this window (no desktop/dock/other apps)
+                        // and avoids DesktopIndependentWindow's shadow padding offset on macOS 15+/26.
+                        filter = [[SCContentFilter alloc] initWithDisplay:bestDisplay
+                                                         includingWindows:@[ w ]];
+                        filter.includeMenuBar = NO;
+                        bounds = bestVisible;
+                        sourceRect = CGRectMake(bestVisible.origin.x - bestDisplay.frame.origin.x,
+                                                bestVisible.origin.y - bestDisplay.frame.origin.y,
+                                                bestVisible.size.width, bestVisible.size.height);
+                        useSourceRect = YES;
+                    } else {
+                        filter = [[SCContentFilter alloc] initWithDesktopIndependentWindow:w];
+                        bounds = w.frame;
+                    }
                     break;
                 }
         } else if (mode == 2) {
@@ -194,9 +233,11 @@ int pulse_capture(int mode, uint32_t ident, uint32_t pid, size_t max, PulseFrame
                      "Selected source is no longer available. No desktop fallback was used.");
             return 0;
         }
-        double scale = scale_at(CGPointMake(CGRectGetMidX(bounds), CGRectGetMidY(bounds)));
-        size_t width = (size_t)ceil(bounds.size.width * scale),
-               height = (size_t)ceil(bounds.size.height * scale);
+        double scale = filter.pointPixelScale > 0
+                           ? (double)filter.pointPixelScale
+                           : scale_at(CGPointMake(CGRectGetMidX(bounds), CGRectGetMidY(bounds)));
+        size_t width = (size_t)llround(bounds.size.width * scale),
+               height = (size_t)llround(bounds.size.height * scale);
         if (!width || !height || width > 16384 || height > 16384 || width > max / 4 / height) {
             snprintf(out->error, 512, "Selected source exceeds capture memory budget.");
             return 0;
@@ -206,6 +247,11 @@ int pulse_capture(int mode, uint32_t ident, uint32_t pid, size_t max, PulseFrame
         config.height = height;
         config.showsCursor = NO;
         config.ignoreShadowsSingleWindow = YES;
+        config.ignoreShadowsDisplay = YES;
+        config.scalesToFit = YES;
+        config.captureResolution = SCCaptureResolutionBest;
+        if (useSourceRect)
+            config.sourceRect = sourceRect;
         config.pixelFormat = kCVPixelFormatType_32BGRA;
         dispatch_semaphore_t captured = dispatch_semaphore_create(0);
         // ARC owns late callback results, including after a timeout; no borrowed caller storage.
@@ -235,6 +281,13 @@ int pulse_capture(int mode, uint32_t ident, uint32_t pid, size_t max, PulseFrame
         if (!pulse_validate(mode, ident, pid)) {
             snprintf(out->error, 512, "Selected source disappeared during capture.");
             return 0;
+        }
+        size_t actual_w = CGImageGetWidth(image);
+        size_t actual_h = CGImageGetHeight(image);
+        if (actual_w > 0 && actual_h > 0 && actual_w <= 16384 && actual_h <= 16384 &&
+            actual_w <= max / 4 / actual_h) {
+            width = actual_w;
+            height = actual_h;
         }
         out->pixels = rgba_pixels(image, width, height);
         if (!out->pixels) {
@@ -296,6 +349,7 @@ void pulse_dock_regions(const double *rects, size_t count) {
             timerWithTimeInterval:1.0 / 120
                           repeats:YES
                             block:^(NSTimer *timer) {
+                              (void)timer;
                               NSWindow *w = dock;
                               if (!w || !w.visible)
                                   return;
@@ -328,6 +382,8 @@ void pulse_configure_windows(void) {
 }
 static void (*on_hotkey)(int);
 static OSStatus hotkey_event(EventHandlerCallRef handler, EventRef event, void *data) {
+    (void)handler;
+    (void)data;
     EventHotKeyID ident = {0};
     if (GetEventParameter(event, kEventParamDirectObject, typeEventHotKeyID, NULL, sizeof(ident),
                           NULL, &ident) != noErr)
@@ -346,7 +402,7 @@ static OSStatus hotkey_event(EventHandlerCallRef handler, EventRef event, void *
     }
     return noErr;
 }
-int pulse_hotkeys(void (*callback)(int), uint32_t draw_key) {
+int pulse_hotkeys(void (*callback)(int), uint32_t draw_key, uint32_t draw_mods) {
     on_hotkey = callback;
     EventTypeSpec events[] = {{kEventClassKeyboard, kEventHotKeyPressed},
                               {kEventClassKeyboard, kEventHotKeyReleased}};
@@ -355,7 +411,7 @@ int pulse_hotkeys(void (*callback)(int), uint32_t draw_key) {
     EventHotKeyRef shot = NULL, draw = NULL;
     OSStatus a = RegisterEventHotKey(kVK_Space, controlKey | shiftKey, (EventHotKeyID){'Plse', 1},
                                      GetApplicationEventTarget(), 0, &shot);
-    OSStatus b = RegisterEventHotKey(draw_key, 0, (EventHotKeyID){'Plse', 2},
+    OSStatus b = RegisterEventHotKey(draw_key, draw_mods, (EventHotKeyID){'Plse', 2},
                                      GetApplicationEventTarget(), 0, &draw);
     return (a == noErr ? 1 : 0) | (b == noErr ? 2 : 0);
 }
@@ -396,7 +452,8 @@ char *pulse_permissions(int request_microphone) {
         [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio];
     if (request_microphone && state == AVAuthorizationStatusNotDetermined)
         [AVCaptureDevice requestAccessForMediaType:AVMediaTypeAudio
-                                 completionHandler:^(BOOL granted){
+                                 completionHandler:^(BOOL granted) {
+                                   (void)granted;
                                  }];
     return json(@{
         @"screen" : @(CGPreflightScreenCaptureAccess()),
@@ -404,4 +461,15 @@ char *pulse_permissions(int request_microphone) {
         @"accessibility" : @"not implemented",
         @"hotkeys" : @"Carbon registration; no event monitoring requested"
     });
+}
+int pulse_request_microphone(void (*callback)(int)) {
+    AVAuthorizationStatus state =
+        [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio];
+    if (state == AVAuthorizationStatusNotDetermined)
+        [AVCaptureDevice requestAccessForMediaType:AVMediaTypeAudio
+                                 completionHandler:^(BOOL granted) {
+                                   if (callback)
+                                       callback(granted ? 1 : 0);
+                                 }];
+    return (int)state;
 }

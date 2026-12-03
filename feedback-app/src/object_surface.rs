@@ -388,15 +388,30 @@ impl Review {
                             profiling::scope!("pulse.hold.ink");
                             self.paint_marks(ui.painter(), rect, &id);
                         }
+                        let frame = ui.max_rect();
+                        ui.painter().rect_stroke(
+                            frame,
+                            0.,
+                            Pen::new(3., o::RED),
+                            egui::StrokeKind::Inside,
+                        );
+                        ui.painter().rect_stroke(
+                            frame.shrink(3.),
+                            0.,
+                            Pen::new(1., Color32::from_white_alpha(170)),
+                            egui::StrokeKind::Inside,
+                        );
+                        let label = format!("Release {} to save", platform::draw_key_label());
+                        let tag_w = (label.chars().count() as f32 * 7.5 + 34.).max(150.);
                         let tag = Rect::from_center_size(
-                            Pos2::new(rect.center().x, rect.top() + 25.),
-                            Vec2::new(170., 28.),
+                            Pos2::new(frame.center().x, frame.top() + 26.),
+                            Vec2::new(tag_w, 28.),
                         );
                         o::metal(ui.painter(), tag, 5.);
                         ui.painter().text(
                             tag.center(),
                             egui::Align2::CENTER_CENTER,
-                            format!("Release {} to save", platform::draw_key_label()),
+                            label,
                             o::display(12.),
                             o::INK,
                         );

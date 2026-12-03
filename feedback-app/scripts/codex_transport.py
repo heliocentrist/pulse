@@ -14,10 +14,26 @@ from contextlib import contextmanager
 from pathlib import Path
 
 
+def _macos_codex_dirs():
+    home = Path.home()
+    return [
+        Path('/opt/homebrew/bin'),
+        Path('/usr/local/bin'),
+        home / '.local/bin',
+        home / '.npm-global/bin',
+        Path('/Applications/Codex.app/Contents/Resources'),
+    ]
+
+
 def executable():
     found = shutil.which('codex')
     if found and Path(found).suffix.lower() not in {'.cmd', '.bat', '.ps1'}:
         return [found]
+    if os.name != 'nt':
+        for folder in _macos_codex_dirs():
+            candidate = folder / 'codex'
+            if candidate.is_file() and os.access(candidate, os.X_OK):
+                return [str(candidate)]
     package = Path(os.environ.get('APPDATA', '')) / 'npm/node_modules/@openai/codex'
     native = package / 'node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex.exe'
     if native.is_file(): return [str(native)]
@@ -78,6 +94,11 @@ class Server:
         for k,v in flags.items(): args += ['-c', f'{k}={json.dumps(v)}']
         allowed={'PATH','SYSTEMROOT','WINDIR','COMSPEC','PATHEXT','APPDATA','LOCALAPPDATA','USERPROFILE','HOME','TEMP','TMP','PROGRAMFILES','PROGRAMFILES(X86)','HTTP_PROXY','HTTPS_PROXY','NO_PROXY','SSL_CERT_FILE','SSL_CERT_DIR','CODEX_HOME'}
         environment={k:v for k,v in os.environ.items() if k.upper() in allowed}
+        if os.name != 'nt':
+            # LaunchServices strips Homebrew/local bins from PATH; npm-installed codex needs node.
+            extra = [str(Path(args[0]).parent)] + [str(p) for p in _macos_codex_dirs() if p.is_dir()]
+            existing = [p for p in environment.get('PATH', '').split(os.pathsep) if p]
+            environment['PATH'] = os.pathsep.join(dict.fromkeys(existing + extra))
         self.process = subprocess.Popen(args,cwd=self.scratch.name,env=environment,stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,encoding='utf-8',
             creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)

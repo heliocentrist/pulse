@@ -4,10 +4,23 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ "$(uname -s)" == Darwin ]] || { echo 'A Mac is required to build Pulse.app.' >&2; exit 1; }
 export MACOSX_DEPLOYMENT_TARGET=15.0
-if [[ -z "${PULSE_PREBUILT_BINARY:-}" ]]; then cargo build -p pulse-review --locked; fi
+profile=debug
+for arg in "$@"; do
+  case "$arg" in
+    --release) profile=release ;;
+    *) echo "Usage: bash scripts/build-macos-app.sh [--release]" >&2; exit 1 ;;
+  esac
+done
+if [[ -z "${PULSE_PREBUILT_BINARY:-}" ]]; then
+  if [[ "$profile" == release ]]; then
+    cargo build -p pulse-review --locked --release
+  else
+    cargo build -p pulse-review --locked
+  fi
+fi
 app="$PWD/.pulse/build/Pulse.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp "${PULSE_PREBUILT_BINARY:-target/debug/pulse-review}" "$app/Contents/MacOS/pulse-review"
+cp "${PULSE_PREBUILT_BINARY:-target/$profile/pulse-review}" "$app/Contents/MacOS/pulse-review"
 chmod +x "$app/Contents/MacOS/pulse-review"
 python3 - "$PWD" "$app" <<'PY'
 import json, plistlib, sys
@@ -22,7 +35,8 @@ info = dict(CFBundleIdentifier='local.pulse.feedback', CFBundleName='Pulse',
 (app/'Contents/Info.plist').write_bytes(plistlib.dumps(info))
 (app/'Contents/Resources/pulse-runtime.json').write_text(json.dumps({'project':str(root.resolve())}), encoding='utf-8')
 PY
-# Ad-hoc signing is sufficient for local developer tests; no account or private key.
-codesign --force --sign - "$app"
+# Default ad-hoc signing requires no Apple Developer account. Set PULSE_CODESIGN_IDENTITY
+# to a local Keychain code-signing certificate if you want macOS TCC permissions to survive rebuilds.
+codesign --force --sign "${PULSE_CODESIGN_IDENTITY:--}" "$app"
 codesign --verify --strict "$app"
 printf '%s\n' "$app"

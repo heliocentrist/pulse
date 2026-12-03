@@ -1,73 +1,40 @@
-# macOS port handoff
+# macOS port status and handoff
 
-Branch: `port/macos-poc`. Status: Windows preparation and native Mac CI are complete; physical-Mac acceptance is next. The existing Windows checkout and `main` branch are unchanged.
+Branch: `port/macos-poc`. Status: **physical-Mac core flow validated on Apple Silicon (M5, macOS 26.6)**. Native capture, streaming speech, Codex/ChatGPT + AssemblyAI live review, `§` hold-to-draw, transparent companion click-through, and report generation are all working on real hardware. The Windows codebase and `main` branch remain intact.
 
-Target machine: owner's M5 Mac, latest macOS (exact version still to record). Build target: Apple Silicon, macOS 15+. CI uses macOS 15; an earlier macOS 26 job compiled the Objective-C bridge, but the next job waited in that runner pool, so the complete verification uses macOS 15.
+## Target machine and build environment
 
-## Verified implementation and results
+- **Verified hardware/OS**: Apple Silicon (`arm64`, owner's M5 Mac), **macOS 26.6** (`BuildVersion 25G72`).
+- **Deployment target / CI**: `MACOSX_DEPLOYMENT_TARGET=15.0`, Apple Silicon CI (`macos-15` in `.github/workflows/macos.yml`).
 
-Code checkpoint: `4500a17`. Later handoff/documentation commits do not change the implementation.
+## Verified results
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| Mac native build and bridge | Passed on Apple Silicon; arm64 binary checked; locally signed app packaged | [Mac CI](https://github.com/heliocentrist/pulse/actions/runs/46927036247) |
-| Mac native tests | 118 passed, 1 opt-in ignored | Same CI; includes native pixel color/row order, cross-language frame ABI, target identity, silent sampling and runtime relocation |
-| Mac Python contracts/eval harness | 130 passed | Same CI; no microphone, credentials or live model calls |
-| Windows main and optional guide native tests | 241 passed, 3 opt-in ignored | [Windows CI](https://github.com/heliocentrist/pulse/actions/runs/46927036236); repeated locally on the final implementation |
-| Windows Python contracts, optional guide and eval harness | 153 passed | Same Windows CI and local individual suite runs |
-| Windows visual regression | Generated report and transcript inspected in the port binary | Local native UI; no private recording used |
-| Windows drawing render smoke | 568 visible input callbacks over an 8-second generated preview; interval median 13.209 ms, p95 14.514 ms, max 24.933 ms | Local `.pulse/windows-port-ui-check/draw-profile.json`; not Mac/input/capture latency acceptance |
+| Physical Mac setup & bundle | Passed: Python 3.12 `.venv` + ad-hoc-signed `.pulse/build/Pulse.app` | Local `setup-macos.sh` / `build-macos.sh` on macOS 26.6 `arm64` |
+| Mac native + Python + eval tests | **119 Rust passed** (1 opt-in ignored), **130 Python passed** | Local `bash test-macos.sh` on macOS 26.6 `arm64` |
+| Generated previews (`report`, `companion`, `drawing`) | Passed: placement, Retina clarity, transparent click-through and focus verified on desktop | Local `bash demo-macos.sh` runs |
+| Mac drawing trace (generated 10 s baseline) | **537** visible `pulse.hold.input` callbacks, 0 dropped; interval median **16.663 ms**, p95 **17.849 ms**, max **35.397 ms**, **0 stalls > 50 ms** once visible (single 758 ms cold-start frame 0→1) | Local `.pulse/demo-macos-*/draw-profile.json` |
+| Screen Recording & Microphone attribution | Passed: macOS attributed both to **Pulse**; Python `speech_stream.py` inherited mic access with **no second prompt** | Live desktop review on macOS 26.6 |
+| Codex / ChatGPT transport on macOS | Passed: generated-only multimodal smoke (`gpt-6-sol`, 4.1 s total) + full 2m 45s live review (brief, visual grounding, selective buffer retrieval, final report) | Local `check_codex_connection.py` + live review |
+| Single-window 2x Retina 1:1 capture & `§` hold-to-draw | Passed: `2940 × 1666` native 2x PNG with `alpha_margins=(t=0,b=0,l=0,r=0)`, crisp red capture border, aligned 1:1 with zero shrinkage | Local `Pulse.app` live capture after `initWithDisplay:includingWindows:` fix |
+| Report UI screenshot grid | Passed: screenshots moved under prose (`max_width=690`), left-aligned across items with responsive multi-column wrapping and no right-edge clipping | Visually verified on real review report |
+| Windows regression (prior checkpoint) | 241 native + 153 Python passed | [Windows CI](https://github.com/heliocentrist/pulse/actions/runs/46927036236); re-verified via GitHub Actions on push |
 
-The [developer binary artifact](https://github.com/heliocentrist/pulse/actions/runs/46927036247/artifacts/15629969657) is optional (CI retention: seven days). Building from source avoids relying on artifact expiry. The archive contains an arm64 developer executable, not a standalone installer. Configure and locally sign it with setup on the Mac before using it.
+## Physical-Mac bugs found and fixed
 
-No model/prompt/batching change was made. No private review, key, audio or sign-in state was uploaded or replayed. The source branch uses generated public fixtures for tests and previews.
+1. **Retina scaling (`1x` blurry capture)**: `scale_at()` in `feedback-app/native/macos.m` used `CGDisplayPixelsWide`, which returns logical points (`1470`) instead of backing pixels (`2940`). Fixed via `CGDisplayCopyDisplayMode` (`CGDisplayModeGetPixelWidth / CGDisplayModeGetWidth`) and `filter.pointPixelScale`.
+2. **10% shrunk / bottom-left window capture (`60 px` top, `112 px` right padding)**: `initWithDesktopIndependentWindow:` + `SCScreenshotManager.captureImageWithFilter:` on macOS 26 left transparent/black shadow-frame margins even with `ignoreShadowsSingleWindow = YES`. Fixed by capturing single windows via `initWithDisplay:includingWindows:@[w]` (`includeMenuBar = NO`) + `config.sourceRect` cropped to the window's visible display intersection + `config.ignoreShadowsDisplay = YES`. Confirmed `2940 × 1666` with `(0, 0, 0, 0)` margins.
+3. **Hold-to-draw shortcut & border**: Mac `F8` controls media playback by default and `Fn+F8` cannot be held while drawing on a trackpad. Changed macOS default hold-to-draw key to **`§`** (`kVK_ISO_Section`), added `--draw-key` overrides (`Option+Space`, `` ` ``, `F7`, `F8`, `F9`), updated welcome/overlay hints to follow `platform::draw_key_label()`, and added a crisp inset red capture border in `hold_view` (`object_surface.rs`) around the exact 1:1 capture bounds.
+4. **First-time microphone consent UX**: `pulse_permissions(1)` previously returned `NotDetermined` synchronously before the user clicked Allow, immediately flashing a red "System Settings" error. Added `pulse_request_microphone(callback)` + `Message::MicrophonePermission(bool)` so Pulse waits calmly and auto-resumes listening when granted.
+5. **Codex CLI discovery under LaunchServices**: `Pulse.app` inherits a minimal `PATH` from LaunchServices (`/usr/bin:/bin:/usr/sbin:/sbin`). Updated `feedback-app/scripts/codex_transport.py` to locate `codex` and `node` in `/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin`, `~/.npm-global/bin` and `/Applications/Codex.app/Contents/Resources`.
+6. **Report thumbnail clipping & misalignment**: Moved `report_view.rs` thumbnails below each item's prose column into a left-aligned responsive grid (`1–3` columns) so multi-screenshot items never clip off the right edge or drift horizontally.
+7. **Cross-platform build ergonomics**: Added root `build-macos.sh` (parity with `build.ps1`), `--release` and `PULSE_CODESIGN_IDENTITY` support in `scripts/build-macos-app.sh`, and updated `README.md`, `CONTRIBUTING.md`, `AGENTS.md` and `docs/macos-setup.md` for side-by-side Windows/macOS builds.
 
-## First Mac commands
+## Observed macOS quirks & open follow-ups
 
-```bash
-git clone --branch port/macos-poc https://github.com/heliocentrist/pulse.git
-cd pulse
-bash setup-macos.sh
-bash demo-macos.sh
-```
-
-Install Rust stable, Xcode command line tools and uv first if missing. The first demo uses generated content and does not record or call models. Setup creates a locally signed `.pulse/build/Pulse.app` whose runtime configuration points to this checkout. Run setup again if you move the checkout.
-
-Configure `feedback-app/.env` locally from its example, then `bash start-macos.sh` for a real review. Do not copy Windows keys, sign-in state or private sessions through git.
-
-## Implemented boundaries (compiled and tested where noted)
-
-- OS-selected platform services; existing Windows backend retained.
-- ScreenCaptureKit window/display images with source identity validation and no desktop fallback. The picker exposes Window/Screen only on Mac, with Screen Recording guidance when windows are missing.
-- Mac preview thumbnails, bounded local buffering and evidence capture using the shared review pipeline.
-- Carbon F8 down/up registration and capture shortcut; alternate F7/F9 via `--draw-key`; AppKit menu, cursor/display geometry, input-region timer and previous-app focus restoration. Physical key delivery and click-through still need desktop testing.
-- Central worker interpreter paths and runtime project discovery for the developer app bundle.
-- Native screen/microphone permission checks and a diagnostic `--macos-permissions` command.
-- Developer setup, launch, generated demo, tests and Mac build/artifact workflow.
-
-## Not validated on a real Mac
-
-All UI interaction, consent dialogs, microphone attribution to the Python child, target thumbnails/capture, image orientation/Retina placement, hotkey delivery, repeated drawing, focus return, transparent-area click-through, Spaces and transition flicker. Compilation is not acceptance of these behaviors.
-
-## Explicit scope limits
-
-AX tree/events and isolated browser-tab integration are deferred. Review Chrome/Safari as selected windows. No notarized distribution, bundled Python runtime, universal binary or guided-prototype Mac support. Mixed-DPI multi-display geometry needs separate validation.
-
-## Immediate engineering task
-
-Continue on the physical Mac. Read `AGENTS.md` and [the setup guide](macos-setup.md), then run the generated report/companion/drawing previews before adding credentials. Record `uname -m`, `sw_vers -productVersion`, permission prompts and any launch errors.
-
-First live milestone: select a browser window containing the public generated prototype, start narration, save one fresh drawing, stop, and confirm its image and narration appear together in the report. Then repeat three drawing gestures and check pause/resume, focus and transparent-area clicks. Follow the complete acceptance checklist in `macos-port-plan.md`.
-
-### Known implementation choices requiring attention
-
-- The companion currently keeps the existing shared viewport layout. AppKit toggles `ignoresMouseEvents` against visible rectangles with a small main-run-loop timer. It is not a proven nonactivating `NSPanel` implementation; if clicks/focus are unreliable, replace this mechanism with separately bounded panels on the Mac.
-- Capture uses bounded ScreenCaptureKit screenshot requests, with no persistent recording stream. Source lookup/capture can each wait up to three seconds; measure actual latency and buffer cadence. Capture work is off the pointer path and the shared acquisition gate suspends it during drawing.
-- Microphone access is requested on the native app, while Python owns `sounddevice` input. macOS permission attribution must be verified; if the child needs separate consent or never becomes ready, prioritize moving PCM acquisition into the native process before polishing anything else.
-- Primary-display Retina geometry is implemented. Mixed-DPI multi-display placement is not validated. Verify orientation and placement on the M5 first.
-- Mac media-key settings may require Fn+F8. Alternate F7/F9 remain function keys. Confirm the desired physical one-key interaction on the actual keyboard before marking that acceptance item complete.
-- Native AX events/tree and dedicated browser-tab integration remain explicitly unavailable. Capturing a selected Chrome/Safari window supports web-app review without them.
-
-Suggested continuation message:
-
-> Continue the Pulse macOS port on this M5 Mac from branch `port/macos-poc`. Read `docs/macos-port-status.md` and `docs/macos-setup.md`. Native Mac CI and Windows regression checks passed; now validate and fix real permissions, microphone access, capture, F8 release/fresh drawings, focus and click-through. Start with generated previews before live providers. Keep Windows working and update the status with observed results rather than treating compilation as desktop acceptance.
+- **Onboarding**: A guided first-run onboarding flow (Screen Recording + Microphone status, ANSI vs ISO hold-to-draw key picker, and Codex vs OpenRouter + AssemblyAI setup) is needed next.
+- **macOS 15+/26 ScreenCaptureKit picker dialog**: First capture after granting Screen Recording shows Apple's *"requesting to bypass the system private window picker"* prompt; clicking **Allow** works cleanly.
+- **Ad-hoc rebuild TCC invalidation**: Ad-hoc signing changes the app's code hash on rebuild. Documented the `−` reset in System Settings and added optional `PULSE_CODESIGN_IDENTITY` for persistent local signing.
+- **Remaining desktop edge checks**: Explicit `Screen 1` display capture (confirming Pulse excludes itself), closing/minimizing a selected window live (confirming fail-closed pause), live drawing trace under real ScreenCaptureKit load, mixed-DPI multi-display geometry, and Spaces/full-screen apps.
+- **Explicitly deferred**: Native AX enrichment, isolated browser-tab capture/DOM host, bundled Python runtime, notarized `.dmg`/universal distribution, and `prototypes/guided-review` Mac support.

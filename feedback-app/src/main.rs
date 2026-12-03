@@ -62,6 +62,8 @@ pub enum Message {
     Hotkey,
     HoldStart,
     HoldEnd,
+    #[cfg(target_os = "macos")]
+    MicrophonePermission(bool),
     CaptureProbe(sampling::Probe),
     BufferSelection(visual_buffer::Selection),
     CaptureHint(sampling::Hint),
@@ -950,11 +952,21 @@ impl Review {
             return;
         }
         #[cfg(target_os = "macos")]
-        if let Err(error) = platform::prepare_microphone() {
-            self.paused = true;
-            self.partner.speech_error = Some(error.clone());
-            self.status = error;
-            return;
+        match platform::prepare_microphone(self.tx.clone(), ctx.clone()) {
+            platform::MicPermission::Ready => {}
+            platform::MicPermission::Prompting => {
+                self.paused = true;
+                self.partner.speech_error = None;
+                self.status =
+                    "Allow microphone access in the macOS prompt to start listening…".into();
+                return;
+            }
+            platform::MicPermission::Denied(error) => {
+                self.paused = true;
+                self.partner.speech_error = Some(error.clone());
+                self.status = error;
+                return;
+            }
         }
         self.buffer
             .start(&self.folder, self.tx.clone(), ctx.clone());
@@ -1781,6 +1793,25 @@ impl Review {
                     self.hold_pressed = false;
                     if self.hold_mode && self.drawing {
                         self.finish_hold(ctx, false);
+                    }
+                }
+                #[cfg(target_os = "macos")]
+                Message::MicrophonePermission(granted) => {
+                    if self.flow.phase == review_flow::Phase::Active
+                        && self.session.ended_at_ms.is_none()
+                        && self.ending.is_none()
+                    {
+                        if granted {
+                            self.paused = false;
+                            self.partner.speech_error = None;
+                            self.status = "Microphone allowed; starting speech…".into();
+                            self.listen(ctx);
+                        } else {
+                            let error = "Allow Pulse microphone access in System Settings, then resume the review. No audio has been recorded.".to_owned();
+                            self.paused = true;
+                            self.partner.speech_error = Some(error.clone());
+                            self.status = error;
+                        }
                     }
                 }
                 Message::BufferSelection(selection) => {

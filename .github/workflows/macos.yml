@@ -1,7 +1,7 @@
 name: macOS prototype
 on:
   push:
-    branches: [port/macos-poc]
+    branches: [main, port/macos-poc]
     paths-ignore: ['docs/**', 'README.md', 'AGENTS.md']
   pull_request:
     paths-ignore: ['docs/**', 'README.md', 'AGENTS.md']

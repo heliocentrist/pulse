@@ -19,9 +19,10 @@ void pulse_dock_regions(const double *rects, size_t count);
 void pulse_configure_windows(void);
 void pulse_restore_target(uint32_t pid);
 int pulse_reduce_motion(void);
-int pulse_hotkeys(void (*callback)(int), uint32_t draw_key);
+int pulse_hotkeys(void (*callback)(int), uint32_t draw_key, uint32_t draw_mods);
 int pulse_dock_menu(int automatic);
 char *pulse_permissions(int request_microphone);
+int pulse_request_microphone(void (*callback)(int));
 
 size_t pulse_frame_size(void);
 int pulse_fixture_pixels(PulseFrame *out);

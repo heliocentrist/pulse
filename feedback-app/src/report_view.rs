@@ -467,26 +467,22 @@ impl Review {
                     if items.is_empty() {
                         if !self.session.summary.trim().is_empty(){plain_markdown(ui,&self.session.summary);}
                         else if content {heading(ui,"Your feedback is collected.",21.);label(ui,"The brief will appear here as your thoughts are organized. The transcript and saved screens are already available.",14.,o::MUTED);}
-                        else if self.session.review_plan.is_object(){heading(ui,"Your feedback will appear here.",21.);label(ui,"Open a prepared situation above, then start the review. You can take over the browser, talk, or hold F8 to draw.",14.,o::MUTED);}
-                        else {heading(ui,"Bring something to review.",23.);label(ui,"Open a prototype, document or app. Start the review and talk through what you see. Hold F8 to draw; release it to save the screen.",15.,o::MUTED);}
+                        else if self.session.review_plan.is_object(){heading(ui,"Your feedback will appear here.",21.);label(ui,format!("Open a prepared situation above, then start the review. You can take over the browser, talk, or hold {} to draw.",crate::platform::draw_key_label()),14.,o::MUTED);}
+                        else {heading(ui,"Bring something to review.",23.);label(ui,format!("Open a prototype, document or app. Start the review and talk through what you see. Hold {} to draw; release it to save the screen.",crate::platform::draw_key_label()),15.,o::MUTED);}
                     }
                     let selected=self.report.selected.filter(|i|*i<items.len());
                     for (i,item) in items.iter().enumerate().filter(|(i,_)|selected.is_none()||selected==Some(*i)) {
                         ui.push_id(i,|ui|{
-                            let width=ui.available_width();
-                            let side=!item.frames.is_empty()&&width>=630.;
-                            if side{
-                                let evidence=(width*0.36).clamp(220.,320.);
-                                ui.horizontal_top(|ui|{
-                                    ui.allocate_ui_with_layout(Vec2::new(width-evidence-28.,0.),egui::Layout::top_down(egui::Align::Min),|ui|{
-                                        heading(ui,&item.title,19.);ui.add_space(7.);label(ui,&item.detail,14.,o::INK);
-                                        if item.kind=="Open point"{ui.add_space(6.);label(ui,"Still open",11.,o::MUTED);}
-                                    });
-                                    ui.add_space(20.);
-                                    ui.vertical(|ui|{ui.set_width(evidence);self.report_screens(ui,&item.frames);});
-                                });
-                            }else{
-                                heading(ui,&item.title,19.);ui.add_space(7.);label(ui,&item.detail,14.,o::INK);ui.add_space(10.);self.report_screens(ui,&item.frames);
+                            ui.scope(|ui|{
+                                ui.set_max_width(690.);
+                                heading(ui,&item.title,19.);
+                                ui.add_space(7.);
+                                label(ui,&item.detail,14.,o::INK);
+                                if item.kind=="Open point"{ui.add_space(6.);label(ui,"Still open",11.,o::MUTED);}
+                            });
+                            if !item.frames.is_empty(){
+                                ui.add_space(12.);
+                                self.report_screens(ui,&item.frames);
                             }
                             ui.add_space(30.);
                         });
@@ -560,57 +556,73 @@ impl Review {
     }
 
     fn report_screens(&mut self, ui: &mut egui::Ui, frames: &[String]) {
-        ui.horizontal_wrapped(|ui| {
-            for id in frames {
-                let width = ui.available_width().min(320.);
-                ui.push_id(id, |ui| {
-                    ui.vertical(|ui| {
-                        ui.set_width(width);
-                        if let Some(t) = self.dock.thumbnails.get(id) {
-                            let size = t.size_vec2();
-                            let response = ui.add(
-                                egui::Image::new(t)
-                                    .fit_to_exact_size(Vec2::new(width, width * size.y / size.x))
-                                    .corner_radius(5.)
-                                    .sense(egui::Sense::click()),
-                            );
-                            let hover = ui.ctx().animate_bool_with_time(
-                                response.id.with("hover"),
-                                response.hovered(),
-                                0.10,
-                            );
-                            ui.painter().rect_stroke(
-                                response.rect.expand(2.),
-                                6.,
-                                Stroke::new(1., o::mix(o::LINE, o::INK, hover)),
-                                egui::StrokeKind::Outside,
-                            );
-                            if response
-                                .on_hover_cursor(egui::CursorIcon::ZoomIn)
-                                .on_hover_text("Open saved screen")
-                                .clicked()
-                            {
+        let gap = 14.;
+        let available = ui.available_width().max(180.);
+        let cols = if available >= 880. {
+            3usize
+        } else if available >= 460. {
+            2usize
+        } else {
+            1usize
+        };
+        let card_width = ((available - gap * (cols - 1) as f32) / cols as f32).clamp(160., 300.);
+        for row in frames.chunks(cols) {
+            ui.horizontal_top(|ui| {
+                ui.spacing_mut().item_spacing.x = gap;
+                for id in row {
+                    ui.push_id(id, |ui| {
+                        ui.vertical(|ui| {
+                            ui.set_width(card_width);
+                            if let Some(t) = self.dock.thumbnails.get(id) {
+                                let size = t.size_vec2();
+                                let response = ui.add(
+                                    egui::Image::new(t)
+                                        .fit_to_exact_size(Vec2::new(
+                                            card_width,
+                                            card_width * size.y / size.x.max(1.),
+                                        ))
+                                        .corner_radius(5.)
+                                        .sense(egui::Sense::click()),
+                                );
+                                let hover = ui.ctx().animate_bool_with_time(
+                                    response.id.with("hover"),
+                                    response.hovered(),
+                                    0.10,
+                                );
+                                ui.painter().rect_stroke(
+                                    response.rect.expand(2.),
+                                    6.,
+                                    Stroke::new(1., o::mix(o::LINE, o::INK, hover)),
+                                    egui::StrokeKind::Outside,
+                                );
+                                if response
+                                    .on_hover_cursor(egui::CursorIcon::ZoomIn)
+                                    .on_hover_text("Open saved screen")
+                                    .clicked()
+                                {
+                                    self.viewing = Some(id.clone());
+                                }
+                            } else if o::button(ui, "View saved screen", true, false).clicked() {
                                 self.viewing = Some(id.clone());
                             }
-                        } else if o::button(ui, "View saved screen", true, false).clicked() {
-                            self.viewing = Some(id.clone());
-                        }
-                        if let Some(c) = self.session.captures.iter().find(|c| &c.id == id) {
-                            ui.add_space(3.);
-                            label(
-                                ui,
-                                format!(
-                                    "Screen at {}",
-                                    o::timestamp(c.at_ms, self.session.started_at_ms)
-                                ),
-                                11.,
-                                o::MUTED,
-                            );
-                        }
+                            if let Some(c) = self.session.captures.iter().find(|c| &c.id == id) {
+                                ui.add_space(3.);
+                                label(
+                                    ui,
+                                    format!(
+                                        "Screen at {}",
+                                        o::timestamp(c.at_ms, self.session.started_at_ms)
+                                    ),
+                                    11.,
+                                    o::MUTED,
+                                );
+                            }
+                        });
                     });
-                });
-            }
-        });
+                }
+            });
+            ui.add_space(10.);
+        }
     }
     fn load_report_thumbnails(&mut self, ctx: &egui::Context) {
         let mut ids = items(&self.session)

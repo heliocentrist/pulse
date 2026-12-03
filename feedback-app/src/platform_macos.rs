@@ -42,9 +42,10 @@ unsafe extern "C" {
     fn pulse_configure_windows();
     fn pulse_restore_target(pid: u32);
     fn pulse_reduce_motion() -> c_int;
-    fn pulse_hotkeys(callback: extern "C" fn(c_int), key: u32) -> c_int;
+    fn pulse_hotkeys(callback: extern "C" fn(c_int), key: u32, mods: u32) -> c_int;
     fn pulse_dock_menu(automatic: c_int) -> c_int;
     fn pulse_permissions(request_microphone: c_int) -> *mut c_char;
+    fn pulse_request_microphone(callback: extern "C" fn(c_int)) -> c_int;
 }
 unsafe fn owned_json(ptr: *mut c_char) -> serde_json::Value {
     if ptr.is_null() {
@@ -57,12 +58,30 @@ unsafe fn owned_json(ptr: *mut c_char) -> serde_json::Value {
 pub fn permissions() -> serde_json::Value {
     unsafe { owned_json(pulse_permissions(0)) }
 }
-pub fn prepare_microphone() -> Result<(), String> {
-    let status = unsafe { owned_json(pulse_permissions(1)) };
-    if status["microphone"].as_i64() == Some(3) {
-        Ok(())
-    } else {
-        Err("Allow Pulse microphone access in System Settings, then resume the review. No audio has been recorded.".into())
+pub enum MicPermission {
+    Ready,
+    Prompting,
+    Denied(String),
+}
+static MIC_CALLBACK: OnceLock<(Sender<crate::Message>, eframe::egui::Context)> = OnceLock::new();
+extern "C" fn mic_permission_result(granted: c_int) {
+    if let Some((tx, ctx)) = MIC_CALLBACK.get() {
+        let _ = tx.send(crate::Message::MicrophonePermission(granted != 0));
+        ctx.request_repaint();
+    }
+}
+pub fn prepare_microphone(
+    tx: Sender<crate::Message>,
+    ctx: eframe::egui::Context,
+) -> MicPermission {
+    let _ = MIC_CALLBACK.set((tx, ctx));
+    match unsafe { pulse_request_microphone(mic_permission_result) } {
+        3 => MicPermission::Ready,
+        0 => MicPermission::Prompting,
+        _ => MicPermission::Denied(
+            "Allow Pulse microphone access in System Settings, then resume the review. No audio has been recorded."
+                .into(),
+        ),
     }
 }
 #[derive(Clone, Copy, Default)]
@@ -354,13 +373,9 @@ extern "C" fn hotkey(event: c_int) {
 }
 pub fn capture_hotkey(tx: Sender<crate::Message>, ctx: eframe::egui::Context) {
     let _ = HOTKEYS.set((tx.clone(), ctx));
-    let key = match draw_key_label() {
-        "F7" => 98,
-        "F9" => 101,
-        _ => 100,
-    };
-    if unsafe { pulse_hotkeys(hotkey, key) } != 3 {
-        let _=tx.send(crate::Message::Status("A review shortcut is unavailable. Check macOS keyboard shortcuts or restart with --draw-key F7 or --draw-key F9.".into()));
+    let (_, key, mods) = draw_key_spec();
+    if unsafe { pulse_hotkeys(hotkey, key, mods) } != 3 {
+        let _=tx.send(crate::Message::Status("A review shortcut is unavailable. Check macOS keyboard shortcuts or restart with --draw-key Option+Space, --draw-key F7, --draw-key F8, or --draw-key F9.".into()));
     }
 }
 
@@ -414,25 +429,44 @@ mod tests {
         .unwrap();
         assert!(value["capture"].is_null());
     }
+    #[test]
+    fn draw_key_defaults_to_section_and_supports_overrides() {
+        assert_eq!(parse_draw_key(None), ("§", 0x0A, 0));
+        assert_eq!(parse_draw_key(Some("§")), ("§", 0x0A, 0));
+        assert_eq!(parse_draw_key(Some("Option+Space")), ("⌥Space", 0x31, 2048));
+        assert_eq!(parse_draw_key(Some("`")), ("`", 0x32, 0));
+        assert_eq!(parse_draw_key(Some("F8")), ("F8", 100, 0));
+    }
 }
 
 // Screenshot requests own their buffers; there is no persistent capture session.
 pub fn release_capture() {}
 
-/// CLI survives LaunchServices' restricted GUI environment; retain a single key.
-pub fn draw_key_label() -> &'static str {
-    static KEY: OnceLock<&'static str> = OnceLock::new();
-    KEY.get_or_init(|| {
+fn parse_draw_key(raw: Option<&str>) -> (&'static str, u32, u32) {
+    // Carbon virtual key codes & modifiers: kVK_ISO_Section=0x0A, kVK_Space=0x31,
+    // kVK_ANSI_Grave=0x32, kVK_F7=98, kVK_F8=100, kVK_F9=101, optionKey=2048.
+    match raw.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+        Some("option+space" | "opt+space" | "alt+space" | "⌥space") => ("⌥Space", 0x31, 2048),
+        Some("grave" | "`") => ("`", 0x32, 0),
+        Some("f7") => ("F7", 98, 0),
+        Some("f8") => ("F8", 100, 0),
+        Some("f9") => ("F9", 101, 0),
+        Some("section" | "§") | None | Some(_) => ("§", 0x0A, 0),
+    }
+}
+fn draw_key_spec() -> (&'static str, u32, u32) {
+    static SPEC: OnceLock<(&'static str, u32, u32)> = OnceLock::new();
+    *SPEC.get_or_init(|| {
         let args: Vec<_> = std::env::args().collect();
         let value = args
             .windows(2)
             .find(|p| p[0] == "--draw-key")
             .map(|p| p[1].clone())
             .or_else(|| std::env::var("PULSE_DRAW_KEY").ok());
-        match value.as_deref() {
-            Some("F7") => "F7",
-            Some("F9") => "F9",
-            _ => "F8",
-        }
+        parse_draw_key(value.as_deref())
     })
+}
+/// CLI survives LaunchServices' restricted GUI environment; retain a single key.
+pub fn draw_key_label() -> &'static str {
+    draw_key_spec().0
 }
