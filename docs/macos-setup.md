@@ -1,6 +1,6 @@
 # macOS developer setup
 
-Branch `port/macos-poc` builds the primary `pulse-review` native app on Apple Silicon Macs (macOS 15+). Physical-Mac validation results and open items are tracked in [macos-port-status.md](macos-port-status.md). The Windows app remains the primary target and builds from the same repository via `setup.ps1` / `build.ps1`.
+Pulse builds the primary `pulse-review` native app on Apple Silicon Macs (macOS 15+) directly from `main`. Physical-Mac validation results and open items are tracked in [macos-port-status.md](macos-port-status.md). The Windows app remains the primary target and builds from the same repository via `setup.ps1` / `build.ps1`.
 
 ## Prerequisites
 
@@ -12,12 +12,12 @@ Branch `port/macos-poc` builds the primary `pulse-review` native app on Apple Si
 ## Setup, rebuild and demos
 
 ```bash
-git clone --branch port/macos-poc https://github.com/heliocentrist/pulse.git
+git clone https://github.com/heliocentrist/pulse.git
 cd pulse
-bash setup-macos.sh          # Create .venv, install Python workers, build & sign Pulse.app
-bash demo-macos.sh report    # Credential-free generated Studio report preview
-bash demo-macos.sh companion # Credential-free floating companion preview
-bash demo-macos.sh drawing   # 10-second generated drawing trace (writes draw-profile.json)
+bash setup-macos.sh           # Create .venv, install Python workers, build & sign Pulse.app
+bash demo-macos.sh report     # Credential-free generated Studio report preview
+bash demo-macos.sh companion  # Credential-free floating companion preview
+bash demo-macos.sh drawing    # 10-second generated drawing trace (writes draw-profile.json)
 ```
 
 For subsequent Rust/Objective-C rebuilds without recreating `.venv`:

@@ -6,11 +6,14 @@ Pulse combines a latency-sensitive native interface with slower, fallible semant
 
 The main executable is Rust/eframe/egui. It owns lifecycle, capture scope, timestamps, drawing, persistence and the UI. Python workers handle streaming speech and model requests through bounded JSON messages. A blocked request should not block pointer input or destroy collected feedback.
 
-`main.rs` is the integration point; focused modules contain the drawing surface, screenshot viewer, companion placement, animation, capture policy, timeline and grounding logic. This is intentionally a prototype: the integration module is still large, and module extraction should follow clear ownership boundaries rather than a framework rewrite.
+`main.rs` is the integration point; focused modules contain the drawing surface, screenshot viewer, companion placement, animation, capture policy, timeline and grounding logic. OS-specific services sit behind `feedback-app/src/platform/` (`windows.rs` and `macos.rs`, plus the macOS-only Objective-C bridge in `feedback-app/native/macos.m`) so the UI, timeline, visual buffer and Python workers stay shared across Windows and macOS. This is intentionally a prototype: the integration module is still large, and module extraction should follow clear ownership boundaries rather than a framework rewrite.
 
 ## Capture is a scope and a timeline
 
-Each review starts with an explicitly chosen window, screen or browser tab. Windows capture uses Windows.Graphics.Capture, with target availability checks and cached pixels for windows whose change-driven capture queue has no new frame. The optional Chrome/Edge extension supplies tab-bound pixels and DOM context through native messaging.
+Each review starts with an explicitly chosen window, screen or (on Windows) browser tab:
+
+- **Windows**: uses `Windows.Graphics.Capture`, with target availability checks and cached pixels for windows whose change-driven capture queue has no new frame, UI Automation hints, and an optional Chrome/Edge extension supplying tab-bound pixels and DOM context through native messaging.
+- **macOS (Apple Silicon, macOS 15+)**: uses `ScreenCaptureKit` (`SCScreenshotManager`) via `feedback-app/native/macos.m`, cropping single windows tightly through a window-including display filter (`initWithDisplay:includingWindows:` + `sourceRect`) and excluding Pulse's own process on full-display capture. Native AX enrichment and isolated browser-tab capture are explicitly reported as unavailable rather than faked.
 
 Automatic visual memory is gated by speech and a three-second grace period. A background worker probes at roughly 450 ms, applies regional change/transient heuristics and holds a ring bounded by 30 seconds, 12 frames and 96 MiB. It is not a continuous saved video. Completed speech selects temporally overlapping views; only promoted views become durable session evidence.
 
@@ -18,9 +21,9 @@ Accessibility events can help detect changes such as menus. UIA/DOM facts, curso
 
 If the target disappears, capture should fail visibly, pause and request a new choice. It must not silently capture the whole desktop instead.
 
-## F8 is an interaction budget
+## Hold-to-draw is an interaction budget
 
-While holding F8, the user sees the captured view and draws with a red marker. The gesture preserves its original screen, origin and time interval. Releasing it commits the completed stroke and saved evidence; individual pointer samples never trigger inference.
+While holding the draw key (**F8** on Windows; **`§`** by default on macOS, configurable via `--draw-key`), the user sees the captured view framed by a red capture border and draws with a red marker. The gesture preserves its original screen, origin and time interval. Releasing it commits the completed stroke and saved evidence; individual pointer samples never trigger inference.
 
 The rendering surface stays allocated across the gesture. Background image acquisition and expensive window/accessibility maintenance are suspended. Stable native geometry also keeps the thumbnail-to-folder animation from repeatedly reshaping the companion window.
 

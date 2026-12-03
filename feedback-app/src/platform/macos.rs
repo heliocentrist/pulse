@@ -85,6 +85,7 @@ pub fn prepare_microphone(
     }
 }
 #[derive(Clone, Copy, Default)]
+#[allow(dead_code)] // Fields retained for shared cross-platform CaptureOptions signature.
 pub struct CaptureOptions {
     pub mode: CaptureMode,
     pub owner_pid: u32,

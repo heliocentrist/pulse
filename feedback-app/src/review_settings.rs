@@ -147,11 +147,11 @@ impl Settings {
                                 let size=texture.size_vec2();let scale=(preview.width()/size.x).min(preview.height()/size.y);
                                 ui.painter().image(texture.id(),Rect::from_center_size(preview.center(),size*scale),Rect::from_min_max(Pos2::ZERO,Pos2::new(1.,1.)),Color32::WHITE);
                             }else{ui.painter().text(preview.center(),egui::Align2::CENTER_CENTER,match mode{CaptureMode::SelectedWindow if self.unavailable.contains(index)=>"Preview unavailable",CaptureMode::SelectedWindow=>"Loading preview…",CaptureMode::BrowserTab=>"Browser tab",_=>"Entire screen"},o::body(13.),o::MUTED);}
-                            ui.painter().rect_stroke(preview.expand(1.),6.,Stroke::new(if selected{1.5}else{1.},if selected{o::INK}else{o::mix(o::LINE,o::MUTED,hover)}),egui::StrokeKind::Inside);
+                            ui.painter().rect_stroke(preview.expand(1.),6.,Stroke::new(if selected{1.5}else{1_f32},if selected{o::INK}else{o::mix(o::LINE,o::MUTED,hover)}),egui::StrokeKind::Inside);
                             if selected{let c=preview.right_top();ui.painter().add(egui::Shape::convex_polygon(vec![c-Vec2::new(28.,0.),c,c+Vec2::new(0.,28.)],o::ORANGE,Stroke::NONE));o::icon(ui.painter(),Rect::from_center_size(c+Vec2::new(-8.,8.),Vec2::splat(12.)),o::Icon::Check,Color32::WHITE);}
                             let title=target.title.trim_end_matches(" - Google Chrome");
                             ui.painter().with_clip_rect(Rect::from_min_max(Pos2::new(rect.left()+2.,preview.bottom()+6.),rect.max-Vec2::new(3.,0.))).text(Pos2::new(rect.left()+3.,preview.bottom()+18.),egui::Align2::LEFT_CENTER,title,o::body(12.),o::INK);
-                            if response.has_focus(){ui.painter().rect_stroke(preview.expand(3.),7.,Stroke::new(1.,o::ORANGE),egui::StrokeKind::Outside);}
+                            if response.has_focus(){ui.painter().rect_stroke(preview.expand(3.),7.,Stroke::new(1_f32,o::ORANGE),egui::StrokeKind::Outside);}
                             if response.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(&target.title).clicked(){self.selected=Some(target.clone());if !start{action.target=Some(target.clone());}}
                         });
                     }});ui.add_space(12.);}

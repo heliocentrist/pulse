@@ -592,7 +592,7 @@ impl Review {
                                 ui.painter().rect_stroke(
                                     response.rect.expand(2.),
                                     6.,
-                                    Stroke::new(1., o::mix(o::LINE, o::INK, hover)),
+                                    Stroke::new(1_f32, o::mix(o::LINE, o::INK, hover)),
                                     egui::StrokeKind::Outside,
                                 );
                                 if response

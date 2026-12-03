@@ -261,7 +261,7 @@ impl Review {
                                 ui.painter().rect_stroke(
                                     cover,
                                     4.,
-                                    Stroke::new(1., o::LINE),
+                                    Stroke::new(1_f32, o::LINE),
                                     egui::StrokeKind::Inside,
                                 );
                                 let text_area = Rect::from_min_max(
@@ -297,13 +297,13 @@ impl Review {
                                         r.left_bottom() + Vec2::new(6., 0.),
                                         r.right_bottom() - Vec2::new(6., 0.),
                                     ],
-                                    Stroke::new(1., o::LINE),
+                                    Stroke::new(1_f32, o::LINE),
                                 );
                                 if response.has_focus() {
                                     ui.painter().rect_stroke(
                                         r,
                                         6.,
-                                        Stroke::new(1.5, o::ORANGE),
+                                        Stroke::new(1.5_f32, o::ORANGE),
                                         egui::StrokeKind::Inside,
                                     );
                                 }

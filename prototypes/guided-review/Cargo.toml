@@ -13,7 +13,6 @@ name = "pulse-guided-review"
 path = "../../feedback-app/src/main.rs"
 
 [dependencies]
-base64.workspace = true
 eframe.workspace = true
 image.workspace = true
 serde.workspace = true
@@ -21,4 +20,5 @@ serde_json.workspace = true
 profiling.workspace = true
 tracing.workspace = true
 [target.'cfg(target_os = "windows")'.dependencies]
+base64.workspace = true
 windows.workspace = true

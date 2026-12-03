@@ -125,7 +125,7 @@ impl Review {
                         let p = ui.painter();
                         o::shadow(p, frame, 10);
                         p.rect_filled(frame, 10., o::PANEL);
-                        p.rect_stroke(frame, 10., Pen::new(1., o::LINE), egui::StrokeKind::Outside);
+                        p.rect_stroke(frame, 10., Pen::new(1_f32, o::LINE), egui::StrokeKind::Outside);
                         p.image(
                             texture.id(),
                             image_rect,
@@ -181,7 +181,7 @@ impl Review {
                                     save.left_top() + Vec2::new(4., 2.),
                                     save.right_top() - Vec2::new(4., -2.),
                                 ],
-                                Pen::new(2., Color32::from_black_alpha(30)),
+                                Pen::new(2_f32, Color32::from_black_alpha(30)),
                             );
                         }
                         if tab_hold {
@@ -392,13 +392,13 @@ impl Review {
                         ui.painter().rect_stroke(
                             frame,
                             0.,
-                            Pen::new(3., o::RED),
+                            Pen::new(3_f32, o::RED),
                             egui::StrokeKind::Inside,
                         );
                         ui.painter().rect_stroke(
                             frame.shrink(3.),
                             0.,
-                            Pen::new(1., Color32::from_white_alpha(170)),
+                            Pen::new(1_f32, Color32::from_white_alpha(170)),
                             egui::StrokeKind::Inside,
                         );
                         let label = format!("Release {} to save", platform::draw_key_label());
@@ -539,7 +539,7 @@ impl Review {
         for stroke in self.session.strokes.iter().filter(|s| s.frame_id == id) {
             let points: Vec<_> = stroke.points.iter().copied().map(point).collect();
             if points.len() > 1 {
-                p.add(egui::Shape::line(points, Pen::new(3., o::RED)));
+                p.add(egui::Shape::line(points, Pen::new(3_f32, o::RED)));
             } else if let Some(first) = points.first() {
                 p.circle_filled(*first, 1.5, o::RED);
             }

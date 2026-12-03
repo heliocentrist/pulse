@@ -390,6 +390,7 @@ impl Session {
             ..Default::default()
         });
     }
+    #[allow(dead_code)] // Used in report contract tests.
     pub fn export_report(&self) -> String {
         let mut out = format!(
             "# Review report\n\n## Quick summary\n\n{}\n\n{}\n\n## Speech and screen evidence\n",

@@ -429,7 +429,7 @@ impl Dock {
                         strip.left_top() + Vec2::new(-1., 14.),
                         strip.left_top() + Vec2::new(-1., 29.),
                     ],
-                    Stroke::new(2., C::from_rgb(247, 117, 24)),
+                    Stroke::new(2_f32, C::from_rgb(247, 117, 24)),
                 );
                 for (i, level) in self.levels.iter().enumerate() {
                     let h = if !enabled || !listening {
@@ -676,7 +676,7 @@ impl Dock {
                 } else {
                     C::from_rgb(176, 122, 48)
                 };
-                p.circle_stroke(center, 4., Stroke::new(1., o::LINE));
+                p.circle_stroke(center, 4., Stroke::new(1_f32, o::LINE));
                 let angle = if self.reduce_motion { 0. } else { time * 3. };
                 let points: Vec<_> = (0..16)
                     .map(|i| {
@@ -684,7 +684,7 @@ impl Dock {
                         center + Vec2::angled(a) * 4.
                     })
                     .collect();
-                p.add(egui::Shape::line(points, Stroke::new(1.5, color)));
+                p.add(egui::Shape::line(points, Stroke::new(1.5_f32, color)));
                 if !self.reduce_motion {
                     ui.ctx().request_repaint_after(Duration::from_millis(33));
                 }
@@ -719,10 +719,10 @@ impl Dock {
                 p.circle_filled(center, 3., C::from_rgb(191, 111, 47));
             }
             A::Listening => {
-                p.circle_stroke(center, 2.3, Stroke::new(1., C::from_rgb(103, 124, 88)));
+                p.circle_stroke(center, 2.3, Stroke::new(1_f32, C::from_rgb(103, 124, 88)));
             }
             A::Paused => {
-                p.circle_stroke(center, 2.3, Stroke::new(1., o::MUTED));
+                p.circle_stroke(center, 2.3, Stroke::new(1_f32, o::MUTED));
             }
         }
     }
@@ -925,7 +925,7 @@ impl Dock {
                         r,
                         8.,
                         Stroke::new(
-                            if focused { 1.5 } else { 1. },
+                            if focused { 1.5 } else { 1_f32 },
                             if focused {
                                 C::from_rgb(124, 126, 131)
                             } else {
@@ -1126,7 +1126,7 @@ impl Dock {
                         ui.painter().rect_stroke(
                             response.rect.expand(3.),
                             4.,
-                            Stroke::new(1., o::LINE),
+                            Stroke::new(1_f32, o::LINE),
                             egui::StrokeKind::Outside,
                         );
                         let response = response.on_hover_text(&row.text);
@@ -1205,7 +1205,7 @@ impl Dock {
                 o::shadow(ui.painter(), r, 6);
                 ui.painter().rect_filled(r, 6., o::PAPER);
                 ui.painter()
-                    .rect_stroke(r, 6., Stroke::new(1., o::LINE), egui::StrokeKind::Inside);
+                    .rect_stroke(r, 6., Stroke::new(1_f32, o::LINE), egui::StrokeKind::Inside);
                 ui.painter().text(
                     r.min + Vec2::new(24., 28.),
                     Align2::LEFT_CENTER,
@@ -1267,7 +1267,7 @@ impl Dock {
                     if active {
                         ui.painter().line_segment(
                             [tab.left_bottom(), tab.right_bottom() - Vec2::new(18., 0.)],
-                            Stroke::new(1.5, o::INK),
+                            Stroke::new(1.5_f32, o::INK),
                         );
                     }
                 }

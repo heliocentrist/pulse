@@ -18,7 +18,7 @@ Keep the UI compact, speech-first and respectful of the user's attention.
 | --- | --- |
 | Lifecycle, workers and message routing | `feedback-app/src/main.rs`, `review_flow.rs` |
 | Companion, report, screenshots and animation | `comment_dock.rs`, `report_view.rs`, `object_ui.rs`, `object_surface.rs`, `screenshot_viewer.rs`, `panel_motion.rs` |
-| Capture scope, UIA events and local buffer | `review_target.rs`, `platform.rs`, `window_capture.rs`, `capture_events.rs`, `sampling.rs`, `visual_buffer.rs` |
+| Capture scope, UIA events and local buffer | `review_target.rs`, `platform/mod.rs`, `window_capture.rs`, `capture_events.rs`, `sampling.rs`, `visual_buffer.rs` |
 | Narration, drawing and temporal grounding | `model.rs`, `conversation.rs`, `grounding.rs`, `evidence.rs`, `review_timeline.rs` |
 | Live topics, questions and answers | `src/topic.rs`, `scripts/topic_detector.py`, `scripts/review_dialogue.py` |
 | Visual observations, brief and final report | `visual_context.py`, `append_organizer.py`, `organizer.py`, `organizer_events.py`, `final_report.py` |
@@ -44,9 +44,9 @@ Use the smallest relevant offline checks while editing, then run the affected pa
 
 ## macOS prototype
 
-The `port/macos-poc` branch adds a developer macOS build of the primary app. Read `docs/macos-port-status.md` for verified physical-Mac results and open tasks, and `docs/macos-setup.md` for setup. Use `bash setup-macos.sh`, `bash build-macos.sh`, `bash demo-macos.sh`, `bash start-macos.sh` and `bash test-macos.sh` on the Mac.
+Pulse includes a developer macOS build of the primary app alongside Windows. Read `docs/macos-port-status.md` for verified physical-Mac results and open tasks, and `docs/macos-setup.md` for setup. Use `bash setup-macos.sh`, `bash build-macos.sh`, `bash demo-macos.sh`, `bash start-macos.sh` and `bash test-macos.sh` on the Mac.
 
-`platform.rs` selects `platform_windows.rs` or `platform_macos.rs`. The in-process AppKit/ScreenCaptureKit/Carbon bridge is `feedback-app/native/macos.m`, built only for macOS by `feedback-app/build.rs`. Keep Windows behavior isolated and test both native Windows packages after shared changes. macOS CI builds only `pulse-review`; the optional guide's Mac port is outside this iteration.
+`platform/mod.rs` selects `platform/windows.rs` or `platform/macos.rs`. The in-process AppKit/ScreenCaptureKit/Carbon bridge is `feedback-app/native/macos.m`, built only for macOS by `feedback-app/build.rs`. Keep Windows behavior isolated and test both native Windows packages after shared changes. macOS CI builds only `pulse-review`; the optional guide's Mac port is outside this iteration.
 
 On macOS, the default hold-to-draw key is `§` (`kVK_ISO_Section`), with `--draw-key` overrides (`Option+Space`, `` ` ``, `F7`, `F8`, `F9`). AX enrichment and isolated browser-tab capture remain explicitly unavailable on the Mac prototype. The local `.pulse/build/Pulse.app` bundle references this checkout's workers/venv; never ship its absolute runtime configuration as a portable installer.
 

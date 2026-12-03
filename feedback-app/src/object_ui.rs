@@ -89,7 +89,7 @@ pub fn metal(p: &egui::Painter, r: Rect, radius: f32) {
     p.rect_stroke(
         r,
         radius,
-        Stroke::new(1., C::from_rgb(184, 186, 191)),
+        Stroke::new(1_f32, C::from_rgb(184, 186, 191)),
         egui::StrokeKind::Inside,
     );
     p.line_segment(
@@ -97,10 +97,11 @@ pub fn metal(p: &egui::Painter, r: Rect, radius: f32) {
             r.left_top() + Vec2::new(radius, 1.5),
             r.right_top() + Vec2::new(-radius, 1.5),
         ],
-        Stroke::new(1., C::from_white_alpha(225)),
+        Stroke::new(1_f32, C::from_white_alpha(225)),
     );
 }
 #[derive(Clone, Copy)]
+#[allow(dead_code)] // Complete shared UI icon set.
 pub enum Icon {
     Mic,
     MicOff,
@@ -258,7 +259,7 @@ pub fn control(ui: &mut egui::Ui, rect: Rect, id: &str, label: &str) -> Response
         ui.painter().rect_stroke(
             rect.expand(3.),
             4.,
-            Stroke::new(1.5, C::from_rgb(191, 73, 45)),
+            Stroke::new(1.5_f32, C::from_rgb(191, 73, 45)),
             egui::StrokeKind::Outside,
         );
     }
@@ -339,7 +340,7 @@ pub fn microphone_named(ui: &mut egui::Ui, r: Rect, paused: bool, label: &str) -
     );
     ui.painter().line_segment(
         [center + Vec2::new(0., -12.), center + Vec2::new(0., -9.)],
-        Stroke::new(2., led),
+        Stroke::new(2_f32, led),
     );
     response
 }
@@ -405,7 +406,7 @@ pub fn icon_segment(
     }
     ui.painter().line_segment(
         [r.left_top(), r.left_bottom()],
-        Stroke::new(1., C::from_rgb(198, 200, 204)),
+        Stroke::new(1_f32, C::from_rgb(198, 200, 204)),
     );
     if press || selected {
         ui.painter().line_segment(
@@ -413,7 +414,7 @@ pub fn icon_segment(
                 r.left_top() + Vec2::new(1., 2.),
                 r.right_top() + Vec2::new(-4., 2.),
             ],
-            Stroke::new(1., C::from_black_alpha(30)),
+            Stroke::new(1_f32, C::from_black_alpha(30)),
         );
     }
     let delta = if press {
@@ -439,6 +440,7 @@ pub fn timestamp(at: u64, start: u64) -> String {
     let s = at.saturating_sub(start) / 1000;
     format!("{:02}:{:02}", s / 60, s % 60)
 }
+#[allow(dead_code)]
 pub fn wrap(p: &egui::Painter, pos: Pos2, text: &str, font: FontId, color: C, width: f32) -> f32 {
     let galley = p.layout(text.to_owned(), font, color, width);
     let height = galley.size().y;
@@ -510,7 +512,7 @@ pub fn button(ui: &mut egui::Ui, text: &str, enabled: bool, primary: bool) -> Re
     ui.painter().rect_stroke(
         r,
         6.,
-        Stroke::new(1., if primary { INK } else { LINE }),
+        Stroke::new(1_f32, if primary { INK } else { LINE }),
         egui::StrokeKind::Inside,
     );
     if down < 0.5 {
@@ -519,14 +521,14 @@ pub fn button(ui: &mut egui::Ui, text: &str, enabled: bool, primary: bool) -> Re
                 r.left_top() + Vec2::new(6., 1.),
                 r.right_top() + Vec2::new(-6., 1.),
             ],
-            Stroke::new(1., C::from_white_alpha(if primary { 22 } else { 220 })),
+            Stroke::new(1_f32, C::from_white_alpha(if primary { 22 } else { 220 })),
         );
     }
     if response.has_focus() {
         ui.painter().rect_stroke(
             r.expand(2.),
             8.,
-            Stroke::new(1.5, ORANGE),
+            Stroke::new(1.5_f32, ORANGE),
             egui::StrokeKind::Outside,
         );
     }
@@ -576,12 +578,12 @@ pub fn tab(ui: &mut egui::Ui, text: &str, selected: bool) -> Response {
                 r.left_bottom() + Vec2::new(9., -1.),
                 r.right_bottom() + Vec2::new(-9., -1.),
             ],
-            Stroke::new(2., INK),
+            Stroke::new(2_f32, INK),
         );
     }
     if response.has_focus() {
         ui.painter()
-            .rect_stroke(r, 4., Stroke::new(1., ORANGE), egui::StrokeKind::Inside);
+            .rect_stroke(r, 4., Stroke::new(1_f32, ORANGE), egui::StrokeKind::Inside);
     }
     response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
@@ -627,7 +629,7 @@ pub fn nav(ui: &mut egui::Ui, text: &str, selected: bool) -> Response {
     );
     if response.has_focus() {
         ui.painter()
-            .rect_stroke(r, 5., Stroke::new(1., ORANGE), egui::StrokeKind::Inside);
+            .rect_stroke(r, 5., Stroke::new(1_f32, ORANGE), egui::StrokeKind::Inside);
     }
     response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }

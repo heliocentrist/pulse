@@ -1,6 +1,6 @@
 # macOS port status and handoff
 
-Branch: `port/macos-poc`. Status: **physical-Mac core flow validated on Apple Silicon (M5, macOS 26.6)**. Native capture, streaming speech, Codex/ChatGPT + AssemblyAI live review, `§` hold-to-draw, transparent companion click-through, and report generation are all working on real hardware. The Windows codebase and `main` branch remain intact.
+Status: **merged into `main`; physical-Mac core flow validated on Apple Silicon (M5, macOS 26.6)**. Native capture, streaming speech, Codex/ChatGPT + AssemblyAI live review, `§` hold-to-draw, transparent companion click-through, and report generation are all working on real hardware while keeping Windows support intact.
 
 ## Target machine and build environment
 
@@ -29,7 +29,7 @@ Branch: `port/macos-poc`. Status: **physical-Mac core flow validated on Apple Si
 4. **First-time microphone consent UX**: `pulse_permissions(1)` previously returned `NotDetermined` synchronously before the user clicked Allow, immediately flashing a red "System Settings" error. Added `pulse_request_microphone(callback)` + `Message::MicrophonePermission(bool)` so Pulse waits calmly and auto-resumes listening when granted.
 5. **Codex CLI discovery under LaunchServices**: `Pulse.app` inherits a minimal `PATH` from LaunchServices (`/usr/bin:/bin:/usr/sbin:/sbin`). Updated `feedback-app/scripts/codex_transport.py` to locate `codex` and `node` in `/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin`, `~/.npm-global/bin` and `/Applications/Codex.app/Contents/Resources`.
 6. **Report thumbnail clipping & misalignment**: Moved `report_view.rs` thumbnails below each item's prose column into a left-aligned responsive grid (`1–3` columns) so multi-screenshot items never clip off the right edge or drift horizontally.
-7. **Cross-platform build ergonomics**: Added root `build-macos.sh` (parity with `build.ps1`), `--release` and `PULSE_CODESIGN_IDENTITY` support in `scripts/build-macos-app.sh`, and updated `README.md`, `CONTRIBUTING.md`, `AGENTS.md` and `docs/macos-setup.md` for side-by-side Windows/macOS builds.
+7. **Cross-platform build ergonomics & clean warnings**: Grouped OS backends under `feedback-app/src/platform/{mod,windows,macos}.rs`, scoped `base64` to Windows target dependencies, resolved all 45 Rust compiler warnings (`cargo check -p pulse-review --all-targets --locked` finishes cleanly with 0 warnings), added root `build-macos.sh` (parity with `build.ps1`), added `--release` and `PULSE_CODESIGN_IDENTITY` support in `scripts/build-macos-app.sh`, and updated `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `docs/architecture.md`, `feedback-app/README.md` and `docs/macos-setup.md` for side-by-side Windows/macOS builds.
 
 ## Observed macOS quirks & open follow-ups
 

@@ -89,6 +89,7 @@ impl Conversation {
         self.pending
             .retain(|t| !t.note_ids.is_empty() || !t.stroke_ids.is_empty());
     }
+    #[allow(dead_code)] // Used in unit and contract tests.
     pub fn pop(&mut self) -> Option<Turn> {
         self.pending.pop_front()
     }

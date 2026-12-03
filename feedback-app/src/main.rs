@@ -436,14 +436,14 @@ impl Review {
         style.animation_time = 0.12;
         style.visuals.widgets.inactive.bg_fill = object_ui::PANEL;
         style.visuals.widgets.inactive.weak_bg_fill = object_ui::PANEL;
-        style.visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1., object_ui::LINE);
+        style.visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1_f32, object_ui::LINE);
         style.visuals.widgets.hovered.bg_fill = Color32::WHITE;
         style.visuals.widgets.hovered.weak_bg_fill = Color32::from_gray(231);
-        style.visuals.widgets.hovered.bg_stroke = egui::Stroke::new(1., object_ui::MUTED);
+        style.visuals.widgets.hovered.bg_stroke = egui::Stroke::new(1_f32, object_ui::MUTED);
         style.visuals.widgets.active.bg_fill = Color32::from_gray(216);
         style.visuals.widgets.active.weak_bg_fill = Color32::from_gray(216);
-        style.visuals.widgets.active.bg_stroke = egui::Stroke::new(1., object_ui::INK);
-        style.visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1., object_ui::LINE);
+        style.visuals.widgets.active.bg_stroke = egui::Stroke::new(1_f32, object_ui::INK);
+        style.visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1_f32, object_ui::LINE);
         cc.egui_ctx.set_style(style);
         object_ui::install(&cc.egui_ctx);
         let session: Session = fs::read(folder.join("session.json"))

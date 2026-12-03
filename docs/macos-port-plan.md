@@ -1,6 +1,6 @@
 # Pulse: two-day macOS port
 
-Status: Windows preparation and native Mac CI are complete on `port/macos-poc`; physical-Mac validation is next. See [the implementation handoff](macos-port-status.md).
+Status: Day-one Windows preparation, native Mac CI, and core physical-Mac validation (M5 / macOS 26.6) are complete and merged into `main`. See [the validation status](macos-port-status.md) and [macOS setup](macos-setup.md).
 
 ## Outcome and time budget
 

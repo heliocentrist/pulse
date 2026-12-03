@@ -5,7 +5,8 @@
 <p align="center"><strong>Talk through what you see. Keep the intent, context and evidence together.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/heliocentrist/pulse/actions/workflows/checks.yml"><img src="https://github.com/heliocentrist/pulse/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
+  <a href="https://github.com/heliocentrist/pulse/actions/workflows/checks.yml"><img src="https://github.com/heliocentrist/pulse/actions/workflows/checks.yml/badge.svg" alt="Windows Checks"></a>
+  <a href="https://github.com/heliocentrist/pulse/actions/workflows/macos.yml"><img src="https://github.com/heliocentrist/pulse/actions/workflows/macos.yml/badge.svg" alt="macOS Checks"></a>
   <img src="https://img.shields.io/badge/platform-Windows_11_%7C_macOS_15%2B-35383e" alt="Windows 11 and macOS 15+">
   <img src="https://img.shields.io/badge/native-Rust_%2B_egui-35383e" alt="Rust and egui">
   <img src="https://img.shields.io/badge/status-working_prototype-f77518" alt="Working prototype">
@@ -85,7 +86,7 @@ The initial API route uses OpenRouter for model calls and AssemblyAI for speech.
 
 ```mermaid
 flowchart LR
-    User[Speech and F8 drawings] --> Native[Native companion]
+    User[Speech and hold-to-draw] --> Native[Native companion]
     Native --> Speech[Streaming transcription]
     Native --> Buffer[Speech-gated visual buffer]
     Speech --> Timeline[Timestamped review evidence]
@@ -107,7 +108,7 @@ The native UI owns capture scope, timestamps and accepted session state. Python 
 
 | Location | Responsibility |
 | --- | --- |
-| [`feedback-app/src`](feedback-app/src) | Native UI, platform facade (`platform_windows.rs` / `platform_macos.rs`), hold-to-draw, temporal evidence and session state |
+| [`feedback-app/src`](feedback-app/src) | Native UI, OS platform facade (`platform/{windows,macos}.rs`), hold-to-draw, temporal evidence and session state |
 | [`feedback-app/native`](feedback-app/native) | In-process macOS AppKit / ScreenCaptureKit / Carbon bridge (compiled on macOS only) |
 | [`feedback-app/scripts`](feedback-app/scripts) | Speech, visual observation, conversation, organizer and report workers |
 | [`feedback-app/tests`](feedback-app/tests) | Offline model-contract and pipeline tests |

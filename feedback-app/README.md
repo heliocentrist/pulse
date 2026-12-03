@@ -1,10 +1,14 @@
 # Pulse feedback companion
 
 This is the **main deliverable**. It runs independently of guided review and the
-older job runtime. Its native UI remains Rust/egui with Windows capture and
-accessibility support; Python workers handle speech and model calls.
+older job runtime. Its native UI is Rust/egui with OS-selected capture and window
+services under `src/platform/` (Windows Graphics Capture + UIA on Windows 11;
+ScreenCaptureKit + AppKit/Carbon via `native/macos.m` on macOS 15+ Apple Silicon);
+Python workers handle speech and model calls.
 
 From the repository root:
+
+**Windows (PowerShell):**
 
 ```powershell
 .\setup.ps1
@@ -14,17 +18,23 @@ From the repository root:
 .\test.ps1
 ```
 
-Start scripts always check/build the selected package, so source changes do not
-leave you unknowingly running a stale executable. Debug/release outputs are
-`target/debug/pulse-review.exe` and `target/release/pulse-review.exe` at the root.
-The product starts with the microphone paused.
+**macOS (bash/zsh):**
+
+```bash
+bash setup-macos.sh
+bash start-macos.sh                # Hold § to draw (or pass --draw-key Option+Space)
+bash build-macos.sh --release
+bash test-macos.sh
+```
+
+On Windows, start scripts check/build the selected package automatically (`target/debug/pulse-review.exe` or `target/release/pulse-review.exe`). On macOS, `setup-macos.sh` / `build-macos.sh` package and sign `.pulse/build/Pulse.app` for a stable local TCC identity; see [macOS setup](../docs/macos-setup.md). Both platforms start with the microphone paused until you confirm a review target.
 
 ## Review flow
 
 1. **Welcome:** see previous completed reviews and a **New review** button. The floating companion is hidden.
-2. **Choose what to review:** browse window thumbnails or choose a full screen/browser tab. Select a target, then click **Start review**. A fresh choice is required for every new review.
-3. **Review:** the welcome/picker windows disappear and the compact companion listens. Talk naturally, use F8 to draw and capture, and open the folder for the live brief/transcript.
-4. **Stop:** the component's Stop button stops recording and opens the report. The component is hidden while the report is displayed.
+2. **Choose what to review:** browse window thumbnails or choose a full screen (or browser tab on Windows). Select a target, then click **Start review**. A fresh choice is required for every new review.
+3. **Review:** the welcome/picker windows disappear and the compact companion listens. Talk naturally, hold **F8** (Windows) or **`§`** (macOS) to draw and capture, and open the folder for the live brief/transcript.
+4. **Stop:** the companion's Stop button stops recording and opens the report. The companion is hidden while the report is displayed.
 5. **Report:** review the brief, transcript and clickable screenshots; copy text, **Export** for brief/transcript options. Markdown exports are saved beside the session with relative screenshot links.
 6. **New review** in the report returns directly to target selection. **Library** returns to the welcome/history window.
 

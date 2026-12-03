@@ -40,6 +40,7 @@ pub fn save(target: &Target) -> Result<(), String> {
     fs::write(&temp, serde_json::to_vec(target).unwrap()).map_err(|e| e.to_string())?;
     fs::rename(temp, dir.join("review-target.json")).map_err(|e| e.to_string())
 }
+#[allow(dead_code)] // Used by Windows browser-tab capture and shared contract tests.
 pub fn browser() -> Option<serde_json::Value> {
     let bytes = fs::read(root().join("review-browser.json")).ok()?;
     if bytes.len() > 512 * 1024 {
@@ -50,11 +51,13 @@ pub fn browser() -> Option<serde_json::Value> {
         && v["active"].as_bool() == Some(true))
     .then_some(v)
 }
+#[allow(dead_code)] // Used by Windows browser-tab capture and shared contract tests.
 pub fn browser_matches(target: &Target, v: &serde_json::Value) -> bool {
     v["tab_id"].as_i64() == Some(target.tab_id)
         && v["browser_id"].as_str() == Some(target.browser_id.as_str())
         && v["active"].as_bool() == Some(true)
 }
+#[allow(dead_code)] // Used by Windows browser-tab capture.
 pub fn request_tab() -> Result<serde_json::Value, String> {
     let target = load()
         .filter(|t| t.mode == CaptureMode::BrowserTab)

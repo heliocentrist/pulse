@@ -133,7 +133,7 @@ impl Review {
                         ui.painter().rect_stroke(
                             panel,
                             10.,
-                            Pen::new(1., o::LINE),
+                            Pen::new(1_f32, o::LINE),
                             egui::StrokeKind::Inside,
                         );
                         ui.painter().image(
